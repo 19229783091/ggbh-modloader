@@ -15,8 +15,19 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
 
-  <ItemGroup>
+  <!-- 0Harmony 必须和 Il2CppInterop.HarmonySupport 期望的版本一致（游戏底座里是 2.13.0.0）。
+       CI/打包会把底座里的 0Harmony.dll 放进 vendor/，有它就用它编译，否则退回 NuGet 的 2.3.3。 -->
+  <ItemGroup Condition="Exists('vendor/0Harmony.dll')">
+    <Reference Include="0Harmony">
+      <HintPath>vendor/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="!Exists('vendor/0Harmony.dll')">
     <PackageReference Include="Lib.Harmony" Version="2.3.3" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Il2CppInterop.Runtime" Version="1.5.0" />
   </ItemGroup>
 
