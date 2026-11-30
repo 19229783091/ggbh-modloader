@@ -391,7 +391,7 @@ public final class ManagerActivity extends Activity {
                 Log.e(TAG, "folder import failed", t);
                 toast("导入失败：" + t.getMessage());
             } finally {
-                RuntimeInstaller.deleteTree(tmp, tmp.getParentFile());
+                try { RuntimeInstaller.deleteTree(tmp, tmp.getParentFile()); } catch (Exception ignore) { }
                 busy = false;
             }
         });
@@ -412,7 +412,7 @@ public final class ManagerActivity extends Activity {
         return p >= 0 ? id.substring(p + 1) : id;
     }
 
-    private int copyDir(Uri tree, String docId, File dst, int depth) throws IOException {
+    private int copyDir(Uri tree, String docId, File dst, int depth) throws Exception {
         if (depth > 12) return 0;
         int count = 0;
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
