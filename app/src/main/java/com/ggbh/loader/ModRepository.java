@@ -53,6 +53,8 @@ public final class ModRepository {
         gameRoot = gameRootOf(ctx);
         repository = new File(ctx.getFilesDir(), "modbridge/repository");
         repository.mkdirs();
+        NoMedia.guard(gameRoot);
+        NoMedia.guard(new File(gameRoot, "ModExportData"));
     }
 
     public static File gameRootOf(Context ctx) {
@@ -364,6 +366,7 @@ public final class ModRepository {
     public void activate() throws Exception {
         File modRoot = new File(gameRoot, "ModExportData");
         RuntimeInstaller.mkdirs(modRoot);
+        NoMedia.guard(modRoot);
 
         File[] old = modRoot.listFiles();
         if (old != null) for (File d : old) {
@@ -378,6 +381,7 @@ public final class ModRepository {
         for (Entry e : on) {
             File dst = new File(modRoot, "MB_" + e.id);
             RuntimeInstaller.mkdirs(dst);
+            NoMedia.guard(dst);
             File payload = new File(e.dir, "payload");
             File cache = findExport(payload, 0);
             if (cache == null) throw new IOException("Mod cache missing: " + e.title);
