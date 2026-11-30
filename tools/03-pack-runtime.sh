@@ -29,15 +29,18 @@ cp "$BRIDGE" "$WORK/rt/BridgeRuntime.dll"
 # Keep the runtime libraries identical to those used to compile the bridge.
 # Do not overwrite the IL2CPP mscorlib proxy with NuGet's build-time stub.
 for dep in 0Harmony.dll Iced.dll Il2CppInterop.Common.dll Il2CppInterop.Runtime.dll Microsoft.Extensions.Logging.Abstractions.dll; do
-  test -f "$(dirname "$BRIDGE")/$dep"
-  cp "$(dirname "$BRIDGE")/$dep" "$WORK/rt/$dep"
+  # Private=false 的引用不会进 bin/，此时保留底座里原有的同名程序集
+  if [ -f "$(dirname "$BRIDGE")/$dep" ]; then
+    cp "$(dirname "$BRIDGE")/$dep" "$WORK/rt/$dep"
+  fi
 done
 cp "$(dirname "$BRIDGE")/BridgeRuntime.deps.json" "$WORK/rt/BridgeRuntime.deps.json"
 ANDROID_INTEROP_RUNTIME_DIR=${ANDROID_INTEROP_RUNTIME_DIR:-$ROOT/third_party/interop-android}
 if [ -d "$ANDROID_INTEROP_RUNTIME_DIR" ]; then
   for dep in Il2CppInterop.Common.dll Il2CppInterop.Runtime.dll; do
-    test -s "$ANDROID_INTEROP_RUNTIME_DIR/$dep"
-    cp "$ANDROID_INTEROP_RUNTIME_DIR/$dep" "$WORK/rt/$dep"
+    if [ -s "$ANDROID_INTEROP_RUNTIME_DIR/$dep" ]; then
+      cp "$ANDROID_INTEROP_RUNTIME_DIR/$dep" "$WORK/rt/$dep"
+    fi
   done
   if [ -s "$ANDROID_INTEROP_RUNTIME_DIR/Il2CppInterop.HarmonySupport.dll" ]; then
     cp "$ANDROID_INTEROP_RUNTIME_DIR/Il2CppInterop.HarmonySupport.dll" "$WORK/rt/Il2CppInterop.HarmonySupport.dll"
