@@ -1,6 +1,7 @@
 package com.ggbh.loader;
 
 import android.content.Context;
+import android.database.Cursor;
 import android.util.Log;
 
 import org.json.JSONObject;
