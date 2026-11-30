@@ -148,6 +148,12 @@ public final class ManagerActivity extends Activity {
         runOnUiThread(() -> status.setText(text));
     }
 
+    private File gameRootGuess() {
+        File base = getExternalFilesDir(null);
+        if (base == null) base = new File(getFilesDir(), "ext");
+        return new File(base.getParentFile() == null ? base : base.getParentFile(), "gameconf");
+    }
+
     private void publishProgress(String phase, long done, long total) {
         long now = System.currentTimeMillis();
         boolean finished = total > 0 && done >= total;
