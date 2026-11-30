@@ -60,7 +60,21 @@ public final class ManagerActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF0B0E13);
+        // 背景：默认深色渐变；如果 <引擎目录>/bg.png 存在就铺成背景图（不挡内容，压暗一点）
+        android.graphics.drawable.Drawable bg = null;
+        try {
+            File custom = new File(repo == null ? gameRootGuess() : repo.gameRoot, "bg.png");
+            if (custom.isFile()) {
+                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(custom.getAbsolutePath());
+                if (bmp != null) bg = new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
+            }
+        } catch (Throwable ignore) { }
+        if (bg == null) {
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{ 0xFF111A2B, 0xFF0B0E13, 0xFF07090D });
+            bg = g;
+        }
+        root.setBackground(bg);
         int pad = dp(16);
         root.setPadding(pad, dp(28), pad, pad);
 
@@ -125,6 +139,23 @@ public final class ManagerActivity extends Activity {
         lp.rightMargin = dp(8);
         b.setLayoutParams(lp);
         return b;
+    }
+
+    private long lastProgressAt;
+
+    /** 后台线程调用：节流后把进度刷到状态栏（文件名/百分比）。 */
+    private void updateStatus(String text) {
+        runOnUiThread(() -> status.setText(text));
+    }
+
+    private void publishProgress(String phase, long done, long total) {
+        long now = System.currentTimeMillis();
+        boolean finished = total > 0 && done >= total;
+        if (!finished && now - lastProgressAt < 250) return;
+        lastProgressAt = now;
+        String line = phase + "… " + done + (total > 0 ? "/" + total : "")
+                + (total > 0 && total != -1 ? "（" + (done * 100 / Math.max(1, total)) + "%）" : "");
+        runOnUiThread(() -> status.setText(line));
     }
 
     private void refresh() {
@@ -371,7 +402,9 @@ public final class ManagerActivity extends Activity {
         status.setText("正在导入…");
         io.execute(() -> {
             try {
-                ModRepository.Entry imported = repo.importZip(this, uri, displayName(uri));
+                updateStatus("正在解压…");
+                ModRepository.Entry imported = repo.importZip(this, uri, displayName(uri),
+                        this::publishProgress);
                 runOnUiThread(() -> status.setText("正在准备资源…"));
                 BundlePreparer.prepare(this, imported);
                 runOnUiThread(() -> { status.setText("导入完成"); refresh(); });
@@ -391,13 +424,15 @@ public final class ManagerActivity extends Activity {
         busy = true;
         status.setText("正在从文件夹导入…");
         io.execute(() -> {
-            File tmp = new File(getCacheDir(), "import-tree-" + System.nanoTime());
+            File tmp = repo.newStaging();
             try {
                 RuntimeInstaller.mkdirs(tmp);
                 String name = treeName(tree);
                 int n = copyDir(tree, DocumentsContract.getTreeDocumentId(tree), tmp, 0);
                 if (n == 0) throw new IOException("文件夹里没有文件");
-                ModRepository.Entry e = repo.importFrom(tmp, name);
+                updateStatus("正在整理文件…");
+                ModRepository.Entry e = repo.importStaged(tmp, name, this::publishProgress);
+                updateStatus("正在准备资源…");
                 BundlePreparer.prepare(this, e);
                 runOnUiThread(() -> {
                     status.setText(e.standard
@@ -433,6 +468,8 @@ public final class ManagerActivity extends Activity {
         return slash >= 0 ? path.substring(slash + 1) : path;
     }
 
+    private int copyDirCount = 0;
+
     private int copyDir(Uri tree, String docId, File dst, int depth) throws Exception {
         if (depth > 12) return 0;
         int count = 0;
@@ -463,6 +500,8 @@ public final class ManagerActivity extends Activity {
                         while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                     }
                     count++;
+                    copyDirCount++;
+                    if (copyDirCount % 20 == 0) publishProgress("复制文件", copyDirCount, -1);
                 }
             }
         }
