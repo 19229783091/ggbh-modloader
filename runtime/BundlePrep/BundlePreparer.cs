@@ -55,7 +55,22 @@ public static class BundlePreparer
             progress?.Invoke(relative, "converting");
             var cacheFile = NameFor(relative, new FileInfo(source).Length);
             var destination = Path.Combine(files, cacheFile);
-            var report = BundleConversion.Convert(source, destination);
+            BundleConversion.Report report;
+            try
+            {
+                report = BundleConversion.Convert(source, destination);
+            }
+            catch (Exception e) when (e is NotSupportedException or InvalidDataException or EndOfStreamException)
+            {
+                // 转换器不认识的资产（老格式纹理、非 2020.3、缺 TypeTree 的包）不该拖垮整个导入：
+                // 原样拷贝一份给运行时，记下原因。游戏侧本来就是按自己版本加载 AB 的。
+                File.Copy(source, destination, true);
+                report = new BundleConversion.Report
+                {
+                    Copied = true,
+                    Warnings = { "转换失败，已原样拷贝：" + e.Message }
+                };
+            }
             index.Files.Add(new BundleRecord
             {
                 Relative = relative,
