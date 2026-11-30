@@ -29,6 +29,10 @@ public static class BundleConversion
         public List<string> Shaders { get; set; } = new();
         public List<string> Videos { get; set; } = new();
         public List<string> Resources { get; set; } = new();
+        /// <summary>原样拷贝（未重写）时为 true。</summary>
+        public bool Copied { get; set; }
+        /// <summary>可恢复的问题：这些资产保持原样，不阻断导入。</summary>
+        public List<string> Warnings { get; set; } = new();
     }
 
     public static Report Convert(string source, string destination)
@@ -61,6 +65,16 @@ public static class BundleConversion
                 if (!bundle.file.IsAssetsFile(i)) continue;
                 var instance = manager.LoadAssetsFileFromBundle(bundle, i, false);
                 var file = instance.file;
+                // 已经是 Android 构建、引擎同为 2020.3：bundle 本来就能被游戏直接加载，
+                // 重写只会带来风险（贴图被解码、平台字段改动）。原样拷贝即可。
+                if (file.Metadata.TargetPlatform == PlatformAndroid
+                    && file.Metadata.UnityVersion.StartsWith("2020.3.", StringComparison.Ordinal))
+                {
+                    File.Copy(source, destination, true);
+                    report.Copied = true;
+                    report.AssetsFiles = 1;
+                    return report;
+                }
                 if (!file.Metadata.TypeTreeEnabled)
                     throw new NotSupportedException("Bundle has no type tree: " + source);
                 if (!file.Metadata.UnityVersion.StartsWith("2020.3.", StringComparison.Ordinal))
@@ -122,7 +136,12 @@ public static class BundleConversion
         var format = texture["m_TextureFormat"].AsInt;
         if (format is TextureFormatRgb24 or TextureFormatRgba32) return;
         if (format is not (TextureFormatDxt1 or TextureFormatDxt5))
-            throw new NotSupportedException("Texture format needs a decoder: " + format + "; " + texture["m_Name"].AsString);
+        {
+            // Android 原生格式（ASTC/ETC2 等）本来就是设备侧格式，不需要、也不该在导入期解码。
+            // 早期版本在这里抛 NotSupportedException，导致整个 Mod 导入失败；现在只记一条警告。
+            report.Warnings.Add("纹理保持原格式(" + format + ")：" + texture["m_Name"].AsString);
+            return;
+        }
         if (texture["m_ImageCount"].AsInt != 1 || texture["m_TextureDimension"].AsInt != 2)
             throw new NotSupportedException("Expected a 2D texture: " + texture["m_Name"].AsString);
 
