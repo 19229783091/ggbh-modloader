@@ -91,6 +91,9 @@ public final class ModRepository {
         e.dir = d;
         e.id = j.getString("id");
         e.title = j.optString("title", e.id.length() >= 8 ? e.id.substring(0, 8) : e.id);
+        // 早期文件夹导入把整条路径当标题（Android/鬼谷子/xxx），这里统一收敛成最后一段。
+        int slash = e.title.lastIndexOf('/');
+        if (slash >= 0 && slash + 1 < e.title.length()) e.title = e.title.substring(slash + 1);
         e.enabled = j.optBoolean("enabled", false);
         e.hasCode = j.optBoolean("hasCode", false);
         e.hasBundles = j.optBoolean("hasBundles", false);
@@ -145,6 +148,40 @@ public final class ModRepository {
         return payload.isDirectory() ? payload : entryDir;
     }
 
+    /** 在最多 3 层里找真正的 Mod 根（含 cache 或四个内容目录之一）；找不到返回 null。 */
+    public static File findModRoot(File start) {
+        return findModRoot(start, 0);
+    }
+
+    private static File findModRoot(File d, int depth) {
+        if (d == null || !d.isDirectory() || depth > 3) return null;
+        if (isModRoot(d)) return d;
+        File[] kids = d.listFiles();
+        if (kids == null) return null;
+        for (File k : kids) {
+            if (!k.isDirectory()) continue;
+            File hit = findModRoot(k, depth + 1);
+            if (hit != null) return hit;
+        }
+        return null;
+    }
+
+    private static boolean isModRoot(File d) {
+        if (new File(d, "ModExportData.cache").isFile()) return true;
+        for (String sub : new String[]{ "ModCode", "ModAssets", "ModExcel", "ModRes" }) {
+            if (new File(d, sub).isDirectory()) return true;
+        }
+        return false;
+    }
+
+    /** 条目的实际内容根：payload 里可能还套着目录（文件夹导入），统一找出来。 */
+    public static File content(Entry e) {
+        if (e == null) return null;
+        File payload = e.payload != null ? e.payload : resolvePayload(e.dir);
+        File root = findModRoot(payload);
+        return root != null ? root : payload;
+    }
+
     /**
      * 删除一个 Mod：先清掉已激活的 MB_&lt;id&gt;（只清带 .modbridge-owned 的，避免误删
      * 手动拷进来的目录），再删仓库条目本身。
@@ -178,8 +215,10 @@ public final class ModRepository {
         if (!dest.isDirectory()) {
             File payload = new File(dest, "payload");
             RuntimeInstaller.mkdirs(payload);
-            // 标准包把 cache 同级目录拷到 payload 根；非标准包整包拷进来，保留原结构。
-            copyTree(standard ? exportCache.getParentFile() : staged, payload, 0);
+            // 标准包把 cache 同级目录拷到 payload 根；文件夹导入只拷真正的 Mod 根，
+            // 避免 payload/Android/鬼谷子/xxx 这类嵌套让类型判定和排序失效。
+            File contentRoot = standard ? exportCache.getParentFile() : findModRoot(staged);
+            copyTree(contentRoot != null ? contentRoot : staged, payload, 0);
             Entry e = new Entry();
             e.dir = dest;
             e.id = id;
