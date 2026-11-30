@@ -42,13 +42,14 @@ jobs:
           mkdir -p deps && cd deps
           gh release download v1.0.0-deps -R "$GITHUB_REPOSITORY" -p runtime.zip -p gameres.tar.gz
           unzip -q runtime.zip -d rt
+          mkdir -p rtlib && cp rt/*.dll rtlib/ 2>/dev/null; cp rt/dotnet/*.dll rtlib/ 2>/dev/null; true
           mkdir -p gameres && tar xzf gameres.tar.gz -C gameres
 
       - name: 编译兼容重写器（BuildCompat.dll 不入库）
         run: |
           dotnet build runtime/Compat/BridgeCompat.csproj -c Release \
             -p:InteropDirectory="$PWD/deps/rt/interop" \
-            -p:RuntimeDirectory="$PWD/third_party/interop-android"
+            -p:RuntimeDirectory="$PWD/deps/rtlib"
           cp runtime/Compat/bin/Release/net8.0/BridgeCompat.dll runtime/
 
       - name: 拉原生依赖
