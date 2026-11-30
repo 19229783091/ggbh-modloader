@@ -57,6 +57,12 @@ jobs:
             -p:RuntimeDirectory="$PWD/deps/rtlib"
           cp runtime/Compat/bin/Release/net8.0/BridgeCompat.dll runtime/
 
+      - name: 编译资源转换器（BundlePrep，激活时要用的托管程序集）
+        run: |
+          cd runtime/BundlePrep
+          dotnet build -c Release -p:DebugType=none
+          ls -la bin/Release/net8.0/BundlePrep.dll bin/Release/net8.0/BundlePrep.runtimeconfig.json
+
       - name: 拉原生依赖
         run: bash tools/00-fetch-deps.sh
 
