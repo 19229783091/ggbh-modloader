@@ -53,6 +53,13 @@ jobs:
           cp rt/dotnet/*.dll rtlib/ || true
           mkdir -p gameres && tar xzf gameres.tar.gz -C gameres
 
+      - name: 固定 0Harmony 版本（桥必须与 Il2CppInterop.HarmonySupport 期望的 2.13 一致）
+        run: |
+          set -euo pipefail
+          mkdir -p runtime/Bridge/vendor
+          cp deps/rt/0Harmony.dll runtime/Bridge/vendor/0Harmony.dll
+          echo "vendor 0Harmony: $(stat -c%s runtime/Bridge/vendor/0Harmony.dll) 字节"
+
       - name: 编译兼容重写器（BuildCompat.dll 不入库）
         run: |
           dotnet build runtime/Compat/BridgeCompat.csproj -c Release \
@@ -80,7 +87,7 @@ jobs:
           GGBH_KS_PASS: ${{ secrets.GGBH_KS_PASS || 'ggbh-selfbuild' }}
           RUNTIME_BASE: ${{ github.workspace }}/deps/runtime.zip
           GAMERES: ${{ github.workspace }}/deps/gameres
-          HARMONY_RUNTIME_DIR: ${{ github.workspace }}/deps/rt/dotnet
+          HARMONY_RUNTIME_DIR: ${{ github.workspace }}/deps/rt
         run: bash tools/04-build.sh
 
       - name: 检查 APK 清单（targetSdk / label / 架构）
