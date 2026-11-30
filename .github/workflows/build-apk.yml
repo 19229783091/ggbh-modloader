@@ -12,6 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 还原脚本可执行位（源码经 API 上传，模式丢失）
+        run: chmod +x tools/*.sh gradlew 2>/dev/null || true
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
