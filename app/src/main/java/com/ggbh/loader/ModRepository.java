@@ -207,7 +207,14 @@ public final class ModRepository {
      * 非标准包（作者只发了 ModAssets/ModRes 目录、没有 cache）也收进来并标记，
      * 体检/排序照常可用，但**不允许激活**——游戏只认带 cache 的目录。
      */
+    /** 导入/激活过程中的进度回调（在后台线程调用，实现方自己切 UI 线程）。 */
+    public interface Progress { void on(String phase, long done, long total); }
+
     public Entry importFrom(File staged, String title) throws Exception {
+        return importFrom(staged, title, null);
+    }
+
+    public Entry importFrom(File staged, String title, Progress progress) throws Exception {
         File exportCache = findExport(staged, 0);
         boolean standard = exportCache != null;
         String id = digestTree(staged);
@@ -218,7 +225,10 @@ public final class ModRepository {
             // 标准包把 cache 同级目录拷到 payload 根；文件夹导入只拷真正的 Mod 根，
             // 避免 payload/Android/鬼谷子/xxx 这类嵌套让类型判定和排序失效。
             File contentRoot = standard ? exportCache.getParentFile() : findModRoot(staged);
-            copyTree(contentRoot != null ? contentRoot : staged, payload, 0);
+            File src = contentRoot != null ? contentRoot : staged;
+            long totalFiles = count(src, 0);
+            long[] counter = new long[1];
+            copyTree(src, payload, 0, counter, totalFiles, progress);
             Entry e = new Entry();
             e.dir = dest;
             e.id = id;
@@ -245,16 +255,81 @@ public final class ModRepository {
         return parseEntry(dest);
     }
 
+    /**
+     * 从「已在本机仓库磁盘上的暂存目录」导入：同分区直接 rename，不再整包复制一遍。
+     * 解压/从 SD 卡拷过来时就已经是单次拷贝了。
+     */
+    /** 仓库同分区的一次性暂存目录（解压/从 SD 卡拷入后可直接 rename 成正式条目）。 */
+    public File newStaging() {
+        File d = new File(repository, ".incoming-" + System.nanoTime());
+        d.mkdirs();
+        return d;
+    }
+
+    public Entry importStaged(File staged, String title, Progress progress) throws Exception {
+        File exportCache = findExport(staged, 0);
+        boolean standard = exportCache != null;
+        File root = findModRoot(staged);
+        File content = standard ? exportCache.getParentFile() : (root != null ? root : staged);
+        String id = digestTree(content);
+        File dest = new File(repository, id);
+        if (!dest.isDirectory()) {
+            File payload = new File(dest, "payload");
+            RuntimeInstaller.mkdirs(payload);
+            boolean inRepo = content.getCanonicalPath().startsWith(repository.getCanonicalPath() + File.separator);
+            boolean moved = false;
+            if (inRepo && content.isDirectory()) {
+                // 同一分区：rename 秒完成
+                try {
+                    if (payload.delete() || !payload.exists()) {
+                        moved = content.renameTo(payload);
+                    }
+                } catch (Throwable ignore) { }
+            }
+            if (!moved || !payload.isDirectory()) {
+                long totalFiles = count(content, 0);
+                long[] counter = new long[1];
+                copyTree(content, payload, 0, counter, totalFiles, progress);
+            }
+            if (progress != null) progress.on("统计文件", 0, 0);
+            Entry fresh = new Entry();
+            fresh.dir = dest;
+            fresh.id = id;
+            fresh.title = title != null ? title : staged.getName();
+            fresh.standard = standard;
+            fresh.enabled = standard;
+            fresh.hasCode = hasExt(payload, ".dll", ".exe", ".so", 0);
+            fresh.hasBundles = hasBundle(payload, 0);
+            fresh.files = count(payload, 0);
+            fresh.bytes = size(payload);
+            writeEntry(fresh);
+        }
+        Entry e = parseEntry(dest);
+        if (progress != null) progress.on("导入完成", 1, 1);
+        return e;
+    }
+
     public Entry importZip(Context ctx, android.net.Uri uri, String title) throws Exception {
-        File tmp = new File(ctx.getCacheDir(), "import-" + System.nanoTime());
-        RuntimeInstaller.mkdirs(tmp);
-        File zip = new File(ctx.getCacheDir(), "import-" + System.nanoTime() + ".zip");
+        return importZip(ctx, uri, title, null);
+    }
+
+    public Entry importZip(Context ctx, android.net.Uri uri, String title, Progress progress) throws Exception {
+        // 解压目标放在仓库同分区，后面 importStaged 可以直接 rename，省掉一次全量复制
+        File tmp = newStaging();
+        File zip = new File(tmp.getParentFile(), tmp.getName() + ".zip");
+        long[] copied = new long[1];
+        long totalBytes = -1;
         try (InputStream in = ctx.getContentResolver().openInputStream(uri);
              OutputStream out = new FileOutputStream(zip)) {
             if (in == null) throw new IOException("cannot open uri");
             byte[] buf = new byte[64 * 1024];
             int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                copied[0] += n;
+                if (progress != null && copied[0] % (1024 * 1024) < buf.length)
+                    progress.on("复制压缩包", copied[0], totalBytes);
+            }
         }
         try (ZipFile zf = new ZipFile(zip)) {
             int total = 0;
@@ -274,11 +349,111 @@ public final class ModRepository {
                     int n;
                     while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
                 }
+                if (progress != null && total % 20 == 0) progress.on("解压文件", total, -1);
             }
         }
-        Entry e = importFrom(tmp, title);
-        RuntimeInstaller.deleteTree(tmp, tmp.getParentFile());
+        Entry e = importStaged(tmp, title, progress);
+        try { RuntimeInstaller.deleteTree(tmp, tmp.getParentFile()); } catch (Throwable ignore) { }
         zip.delete();
+        return e;
+    }
+
+    public Entry importFrom(File staged, String title) throws Exception {
+        return importFrom(staged, title, null);
+    }
+
+    public Entry importFrom(File staged, String title, Progress progress) throws Exception {
+        File exportCache = findExport(staged, 0);
+        boolean standard = exportCache != null;
+        String id = digestTree(staged);
+        File dest = new File(repository, id);
+        if (!dest.isDirectory()) {
+            File payload = new File(dest, "payload");
+            RuntimeInstaller.mkdirs(payload);
+            // 标准包把 cache 同级目录拷到 payload 根；文件夹导入只拷真正的 Mod 根，
+            // 避免 payload/Android/鬼谷子/xxx 这类嵌套让类型判定和排序失效。
+            File contentRoot = standard ? exportCache.getParentFile() : findModRoot(staged);
+            File src = contentRoot != null ? contentRoot : staged;
+            long totalFiles = count(src, 0);
+            long[] counter = new long[1];
+            copyTree(src, payload, 0, counter, totalFiles, progress);
+            Entry e = new Entry();
+            e.dir = dest;
+            e.id = id;
+            e.title = title != null ? title : staged.getName();
+            e.standard = standard;
+            e.enabled = standard;
+            e.hasCode = hasExt(staged, ".dll", ".exe", ".so", 0);
+            e.hasBundles = hasBundle(staged, 0);
+            e.files = count(staged, 0);
+            e.bytes = size(staged);
+            JSONObject j = new JSONObject();
+            j.put("id", e.id);
+            j.put("title", e.title);
+            j.put("enabled", e.enabled);
+            j.put("hasCode", e.hasCode);
+            j.put("hasBundles", e.hasBundles);
+            j.put("files", e.files);
+            j.put("bytes", e.bytes);
+            j.put("standard", e.standard);
+            j.put("order", Integer.MAX_VALUE);
+            j.put("pinned", false);
+            RuntimeInstaller.writeText(new File(dest, "entry.json"), j.toString(1));
+        }
+        return parseEntry(dest);
+    }
+
+    /**
+     * 从「已在本机仓库磁盘上的暂存目录」导入：同分区直接 rename，不再整包复制一遍。
+     * 解压/从 SD 卡拷过来时就已经是单次拷贝了。
+     */
+    /** 仓库同分区的一次性暂存目录（解压/从 SD 卡拷入后可直接 rename 成正式条目）。 */
+    public File newStaging() {
+        File d = new File(repository, ".incoming-" + System.nanoTime());
+        d.mkdirs();
+        return d;
+    }
+
+    public Entry importStaged(File staged, String title, Progress progress) throws Exception {
+        File exportCache = findExport(staged, 0);
+        boolean standard = exportCache != null;
+        File root = findModRoot(staged);
+        File content = standard ? exportCache.getParentFile() : (root != null ? root : staged);
+        String id = digestTree(content);
+        File dest = new File(repository, id);
+        if (!dest.isDirectory()) {
+            File payload = new File(dest, "payload");
+            RuntimeInstaller.mkdirs(payload);
+            boolean inRepo = content.getCanonicalPath().startsWith(repository.getCanonicalPath() + File.separator);
+            boolean moved = false;
+            if (inRepo && content.isDirectory()) {
+                // 同一分区：rename 秒完成
+                try {
+                    if (payload.delete() || !payload.exists()) {
+                        moved = content.renameTo(payload);
+                    }
+                } catch (Throwable ignore) { }
+            }
+            if (!moved || !payload.isDirectory()) {
+                long totalFiles = count(content, 0);
+                long[] counter = new long[1];
+                copyTree(content, payload, 0, counter, totalFiles, progress);
+            }
+            if (progress != null) progress.on("统计文件", 0, 0);
+            Entry fresh = new Entry();
+            fresh.dir = dest;
+            fresh.id = id;
+            fresh.title = title != null ? title : staged.getName();
+            fresh.standard = standard;
+            fresh.enabled = standard;
+            fresh.hasCode = hasExt(payload, ".dll", ".exe", ".so", 0);
+            fresh.hasBundles = hasBundle(payload, 0);
+            fresh.files = count(payload, 0);
+            fresh.bytes = size(payload);
+            writeEntry(fresh);
+        }
+        Entry e = parseEntry(dest);
+        if (progress != null) progress.on("导入完成", 1, 1);
         return e;
     }
 
@@ -305,7 +480,17 @@ public final class ModRepository {
             File payload = new File(e.dir, "payload");
             File cache = findExport(payload, 0);
             if (cache == null) throw new IOException("Mod cache missing: " + e.title);
-            copyTree(cache.getParentFile(), dst, 0);
+            // 激活目录是游戏实际读取的位置；内容没变就不重复拷贝（大 Mod 第二次启动快很多）
+            String digest = digestTree(cache.getParentFile());
+            File marker = new File(dst, ".modbridge-digest");
+            boolean same = marker.isFile()
+                    && digest.equals(String.valueOf(RuntimeInstaller.readText(marker)).trim());
+            if (same) {
+                Log.i(TAG, "activate reuse " + e.title);
+            } else {
+                copyTree(cache.getParentFile(), dst, 0);
+                RuntimeInstaller.writeText(marker, digest);
+            }
             RuntimeInstaller.writeText(new File(dst, ".modbridge-owned"), e.id);
         }
         Log.i(TAG, "activated " + on.size() + " mod(s) into " + modRoot);
@@ -363,18 +548,27 @@ public final class ModRepository {
     }
 
     private static void copyTree(File src, File dst, int depth) throws Exception {
+        copyTree(src, dst, depth, null, 0, null);
+    }
+
+    private static void copyTree(File src, File dst, int depth, long[] counter, long total,
+                                 Progress progress) throws Exception {
         if (depth > 12) throw new IOException("目录层级过深");
         if (!src.exists()) return;
         if (src.isDirectory()) {
             RuntimeInstaller.mkdirs(dst);
             File[] kids = src.listFiles();
-            if (kids != null) for (File k : kids) copyTree(k, new File(dst, k.getName()), depth + 1);
+            if (kids != null) for (File k : kids) copyTree(k, new File(dst, k.getName()), depth + 1, counter, total, progress);
         } else {
             RuntimeInstaller.mkdirs(dst.getParentFile());
             try (InputStream in = new FileInputStream(src); OutputStream out = new FileOutputStream(dst)) {
                 byte[] buf = new byte[64 * 1024];
                 int n;
                 while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            if (counter != null) {
+                counter[0]++;
+                if (progress != null) progress.on("复制文件", counter[0], total);
             }
         }
     }
