@@ -320,7 +320,7 @@ public final class ModRepository {
         File tmp = newStaging();
         File zip = new File(tmp.getParentFile(), tmp.getName() + ".zip");
         long[] copied = new long[1];
-        long totalBytes = -1;
+        long totalBytes = querySize(ctx, uri);
         try (InputStream in = ctx.getContentResolver().openInputStream(uri);
              OutputStream out = new FileOutputStream(zip)) {
             if (in == null) throw new IOException("cannot open uri");
@@ -329,12 +329,12 @@ public final class ModRepository {
             while ((n = in.read(buf)) > 0) {
                 out.write(buf, 0, n);
                 copied[0] += n;
-                if (progress != null && copied[0] % (1024 * 1024) < buf.length)
-                    progress.on("复制压缩包", copied[0], totalBytes);
+                if (progress != null) progress.on("复制压缩包", copied[0], totalBytes);
             }
         }
         try (ZipFile zf = new ZipFile(zip)) {
             int total = 0;
+            int entryTotal = zf.size();
             for (java.util.Enumeration<? extends ZipEntry> en = zf.entries(); en.hasMoreElements(); ) {
                 ZipEntry ze = en.nextElement();
                 if (++total > MAX_FILES) throw new IOException("Mod 文件数超限");
@@ -351,7 +351,7 @@ public final class ModRepository {
                     int n;
                     while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
                 }
-                if (progress != null && total % 20 == 0) progress.on("解压文件", total, -1);
+                if (progress != null) progress.on("解压文件", total, entryTotal);
             }
         }
         Entry e = importStaged(tmp, title, progress);
@@ -450,6 +450,17 @@ public final class ModRepository {
             out.add(f);
             if (f.isDirectory()) flatten(f, out, depth + 1);
         }
+    }
+
+    /** SAF 里拿文件大小，拿不到就 -1（进度只显示已复制多少）。 */
+    private static long querySize(Context ctx, android.net.Uri uri) {
+        try (Cursor c = ctx.getContentResolver().query(uri, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(android.provider.OpenableColumns.SIZE);
+                if (idx >= 0 && !c.isNull(idx)) return c.getLong(idx);
+            }
+        } catch (Throwable ignore) { }
+        return -1;
     }
 
     private static void copyTree(File src, File dst, int depth) throws Exception {
