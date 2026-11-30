@@ -23,6 +23,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.ggbh.loader.analysis.ModOrderEngine;
+import com.ggbh.loader.analysis.ModProfile;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -30,7 +31,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -48,6 +51,8 @@ public final class ManagerActivity extends Activity {
     private LinearLayout list;
     private TextView status;
     private volatile boolean busy;
+    /** 每个条目的自我介绍，refresh 时在后台算好。 */
+    private final Map<String, ModProfile> profiles = new HashMap<>();
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -88,6 +93,12 @@ public final class ManagerActivity extends Activity {
         actions2.addView(button("自动排序", v -> autoOrder()));
         root.addView(actions2);
 
+        LinearLayout actions3 = new LinearLayout(this);
+        actions3.setOrientation(LinearLayout.HORIZONTAL);
+        actions3.setPadding(0, dp(6), 0, 0);
+        actions3.addView(button("检测 Mod", v -> detectAll()));
+        root.addView(actions3);
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         list = new LinearLayout(this);
@@ -119,7 +130,13 @@ public final class ManagerActivity extends Activity {
     private void refresh() {
         io.execute(() -> {
             List<ModRepository.Entry> entries = repo.entries();
+            Map<String, ModProfile> fresh = new HashMap<>();
+            for (ModRepository.Entry e : entries) {
+                fresh.put(e.id, ModProfile.read(ModRepository.content(e), e.title, e.standard));
+            }
             runOnUiThread(() -> {
+                profiles.clear();
+                profiles.putAll(fresh);
                 list.removeAllViews();
                 status.setText(String.format("仓库 %d 项 · 引擎目录 %s · ABI %s",
                         entries.size(),
@@ -143,8 +160,10 @@ public final class ManagerActivity extends Activity {
 
                     TextView name = new TextView(this);
                     String seq = e.order == Integer.MAX_VALUE ? "–" : String.valueOf(e.order + 1);
+                    ModProfile prof = profiles.get(e.id);
                     name.setText((e.pinned ? "📌 " : "") + seq + ". " + e.title
                             + "\n" + pretty(e.bytes) + " · " + e.files + " 文件"
+                            + (prof != null ? " · " + prof.brief() : "")
                             + (e.hasCode ? " · 含 C# 代码" : "")
                             + (e.hasBundles ? " · 含资源包" : "")
                             + (e.standard ? "" : " · 非标准包"));
@@ -277,7 +296,7 @@ public final class ManagerActivity extends Activity {
                     r.title = e.title;
                     r.pinned = e.pinned;
                     r.order = e.order == Integer.MAX_VALUE ? -1 : e.order;
-                    r.payload = e.payload != null ? e.payload : ModRepository.resolvePayload(e.dir);
+                    r.payload = ModRepository.content(e);
                     r.tag = e;
                     refs.add(r);
                     back.put(e.id, e);
@@ -409,7 +428,9 @@ public final class ManagerActivity extends Activity {
         } catch (Throwable ignore) { }
         String id = DocumentsContract.getTreeDocumentId(tree);
         int p = id.indexOf(':');
-        return p >= 0 ? id.substring(p + 1) : id;
+        String path = p >= 0 ? id.substring(p + 1) : id;
+        int slash = path.lastIndexOf('/');
+        return slash >= 0 ? path.substring(slash + 1) : path;
     }
 
     private int copyDir(Uri tree, String docId, File dst, int depth) throws Exception {
@@ -524,6 +545,113 @@ public final class ManagerActivity extends Activity {
         }
         if (!any) sb.append("  (没有任何带 libil2cpp.so 的应用 —— 原版客户端可能没装)\n");
         return sb.toString();
+    }
+
+    /** 自动检测：识别每个 Mod 的类型/作者/版本/简介，检查依赖与资源冲突，写 profile.txt 并展示。 */
+    private void detectAll() {
+        if (busy) return;
+        busy = true;
+        status.setText("正在检测 Mod…");
+        io.execute(() -> {
+            try {
+                List<ModRepository.Entry> entries = repo.entries();
+                Map<String, ModProfile> fresh = new HashMap<>();
+                Map<String, List<String>> owners = new HashMap<>();   // 相对路径 -> 拥有者标题
+                StringBuilder report = new StringBuilder();
+                int conflicts = 0;
+                for (ModRepository.Entry e : entries) {
+                    File root = ModRepository.content(e);
+                    ModProfile p = ModProfile.read(root, e.title, e.standard);
+                    fresh.put(e.id, p);
+                    for (String dep : p.dependencies) {
+                        if (!hasMod(entries, dep)) p.missingDependencies.add(dep);
+                    }
+                    // 资源冲突：同一相对路径被多个 Mod 提供，后加载者会覆盖前者
+                    for (String rel : resourcePaths(root, 6000)) {
+                        List<String> ls = owners.get(rel);
+                        if (ls == null) { ls = new ArrayList<>(); owners.put(rel, ls); }
+                        ls.add(e.title);
+                    }
+                    String intro = p.type + (p.version != null ? " · v" + p.version : "")
+                            + (p.author != null ? " · " + p.author : "")
+                            + (p.gameVersion != null ? " · 适用 " + p.gameVersion : "")
+                            + "\n" + (p.description != null ? p.description : "（包里没有介绍文件）")
+                            + "\n文件 " + p.files + " · " + pretty(p.bytes)
+                            + (p.standard ? "" : " · 非标准包（游戏不会加载）")
+                            + "\n依赖：" + (p.dependencies.isEmpty() ? "无" : String.join("、", p.dependencies))
+                            + (p.missingDependencies.isEmpty() ? "" : "\n缺前置：" + String.join("、", p.missingDependencies));
+                    try {
+                        RuntimeInstaller.writeText(new File(e.dir, "profile.txt"), intro);
+                    } catch (Throwable ignore) { }
+                    report.append("■ ").append(e.title).append("\n").append(intro).append("\n\n");
+                }
+                StringBuilder ex = new StringBuilder();
+                for (Map.Entry<String, List<String>> en : owners.entrySet()) {
+                    if (en.getValue().size() < 2) continue;
+                    conflicts++;
+                    if (ex.length() < 900) {
+                        ex.append("· ").append(en.getKey()).append(" ← ")
+                          .append(String.join(" / ", en.getValue())).append('\n');
+                    }
+                }
+                String text;
+                if (conflicts == 0) {
+                    text = "没有检测到资源冲突。\n\n" + report;
+                } else {
+                    text = "资源冲突 " + conflicts + " 条（后加载的会覆盖先加载的）：\n" + ex + "\n" + report;
+                }
+                final String out = text;
+                runOnUiThread(() -> {
+                    profiles.clear();
+                    profiles.putAll(fresh);
+                    status.setText("检测完成：" + entries.size() + " 个 Mod"
+                            + (conflicts == 0 ? "，无资源冲突" : "，冲突 " + conflicts + " 条"));
+                    new AlertDialog.Builder(this)
+                            .setTitle("Mod 检测结果")
+                            .setMessage(out.length() > 20000 ? out.substring(0, 20000) + "\n…" : out)
+                            .setPositiveButton("知道了", null)
+                            .show();
+                    refresh();
+                });
+            } catch (Throwable t) {
+                Log.e(TAG, "detect failed", t);
+                runOnUiThread(() -> status.setText("检测失败：" + t.getClass().getSimpleName()));
+            } finally {
+                busy = false;
+            }
+        });
+    }
+
+    /** 一个 Mod 提供的资源相对路径（ModRes/ModAssets/ModExcel 下），用于冲突检测。 */
+    private List<String> resourcePaths(File root, int limit) {
+        List<String> out = new ArrayList<>();
+        if (root == null) return out;
+        for (String sub : new String[]{ "ModRes", "ModAssets", "ModExcel" }) {
+            collectPaths(new File(root, sub), sub, out, limit);
+            if (out.size() >= limit) break;
+        }
+        return out;
+    }
+
+    private void collectPaths(File dir, String prefix, List<String> out, int limit) {
+        if (dir == null || !dir.isDirectory() || out.size() >= limit) return;
+        File[] kids = dir.listFiles();
+        if (kids == null) return;
+        for (File k : kids) {
+            if (out.size() >= limit) return;
+            String rel = prefix + "/" + k.getName();
+            if (k.isDirectory()) collectPaths(k, rel, out, limit);
+            else out.add(rel);
+        }
+    }
+
+    private boolean hasMod(List<ModRepository.Entry> entries, String name) {
+        String n = name.toLowerCase(java.util.Locale.US);
+        for (ModRepository.Entry e : entries) {
+            String t = String.valueOf(e.title).toLowerCase(java.util.Locale.US);
+            if (t.equals(n) || t.contains(n) || e.id.equalsIgnoreCase(name)) return true;
+        }
+        return false;
     }
 
     /** 删除前二次确认：仓库条目和已激活目录会一起清掉。 */
