@@ -42,11 +42,148 @@ public final class ModProfile {
         p.author = firstLine(root, "author.txt", "作者.txt");
         p.version = firstLine(root, "version.txt", "版本.txt");
         p.gameVersion = firstLine(root, "gameVersion.txt", "适用版本.txt");
-        p.description = firstText(root, "介绍.txt", "description.txt", "README.md", "readme.txt", "说明.txt");
+        p.description = resolveDescription(root, title);
         p.dependencies.addAll(lines(root, "dependencies.txt"));
         p.files = count(root, 0);
         p.bytes = size(root, 0);
         return p;
+    }
+
+    /** 自动识别简介：根目录常见文件 -> 常见子目录 -> distribution/asset 元数据 -> 深度扫描小文本。 */
+    private static String resolveDescription(File root, String title) {
+        String d = firstText(root, "介绍.txt", "description.txt", "README.md", "readme.txt", "说明.txt", "简介.txt", "about.txt");
+        if (d != null) return cleanDesc(d);
+        // 常见子目录（M框架/视频立绘框架等会把说明放子目录）
+        String[] subDirs = {"ModAssets", "ModAssets/VideoPortraitFramework", "ModCode", "ModRes", "ModExcel"};
+        String[] names = {"介绍.txt", "description.txt", "README.md", "readme.txt", "说明.txt", "简介.txt", "about.txt"};
+        for (String sd : subDirs) {
+            File dir = new File(root, sd);
+            if (!dir.isDirectory()) continue;
+            d = firstText(dir, names);
+            if (d != null) return cleanDesc(d);
+        }
+        // distribution.json / asset.yml 提供结构化元信息，拼成可读简介
+        String meta = metaDescription(root);
+        if (meta != null) return cleanDesc(meta);
+        // 最后兜底：深度扫描小文本文件（排除 Workbench/node_modules 等大目录）
+        d = scanDescription(root, 0);
+        return d == null ? null : cleanDesc(d);
+    }
+
+    private static String metaDescription(File root) {
+        // M框架 distribution.json
+        File dist = findFile(root, "distribution.json", 4);
+        if (dist != null) {
+            String t = text(dist, 128 * 1024);
+            if (t != null) {
+                String sv = jsonString(t, "frameworkVersion");
+                String wv = jsonString(t, "workbenchVersion");
+                String sid = jsonString(t, "soleId");
+                StringBuilder sb = new StringBuilder();
+                sb.append("MUSI/视频立绘框架分发包");
+                if (sv != null) sb.append(" · 框架版本 ").append(sv);
+                if (wv != null) sb.append(" · 工作台 ").append(wv);
+                if (sid != null) sb.append(" · soleId ").append(sid);
+                return sb.toString();
+            }
+        }
+        // asset.yml (Fatury 等)
+        File assetYml = new File(root, "ModAssets/asset.yml");
+        if (!assetYml.isFile()) assetYml = findFile(root, "asset.yml", 3);
+        if (assetYml != null) {
+            String t = text(assetYml, 64 * 1024);
+            if (t != null && !t.trim().isEmpty()) {
+                String brief = t.trim().replaceAll("\\s+", " ");
+                if (brief.length() > 120) brief = brief.substring(0, 120) + "…";
+                return "包含资产配置：" + brief;
+            }
+        }
+        return null;
+    }
+
+    private static String jsonString(String json, String key) {
+        if (json == null) return null;
+        String needle = "\"" + key + "\"";
+        int i = json.indexOf(needle);
+        if (i < 0) return null;
+        i = json.indexOf(':', i + needle.length());
+        if (i < 0) return null;
+        i++;
+        while (i < json.length() && Character.isWhitespace(json.charAt(i))) i++;
+        if (i >= json.length() || json.charAt(i) != '"') return null;
+        int j = json.indexOf('"', i + 1);
+        if (j < 0) return null;
+        String v = json.substring(i + 1, j).trim();
+        return v.isEmpty() ? null : v;
+    }
+
+    private static File findFile(File dir, String name, int depth) {
+        if (dir == null || depth < 0) return null;
+        File[] kids = dir.listFiles();
+        if (kids == null) return null;
+        File best = null;
+        for (File k : kids) {
+            if (k.isFile() && name.equalsIgnoreCase(k.getName())) return k;
+        }
+        for (File k : kids) {
+            if (!k.isDirectory()) continue;
+            String n = k.getName();
+            if (isIgnoredDir(n)) continue;
+            File f = findFile(k, name, depth - 1);
+            if (f != null) return f;
+        }
+        return best;
+    }
+
+    private static String scanDescription(File dir, int depth) {
+        if (dir == null || depth > 4) return null;
+        File[] kids = dir.listFiles();
+        if (kids == null) return null;
+        // 优先文件，再目录
+        for (File k : kids) {
+            if (!k.isFile()) continue;
+            String n = k.getName().toLowerCase(Locale.ROOT);
+            if (!(n.endsWith(".txt") || n.endsWith(".md"))) continue;
+            if (!(n.contains("介绍") || n.contains("说明") || n.contains("简介") || n.contains("readme") || n.contains("description") || n.contains("about"))) continue;
+            String t = text(k, 256 * 1024);
+            if (t == null) continue;
+            t = cleanDesc(t);
+            if (t != null && t.length() >= 4) return t;
+        }
+        for (File k : kids) {
+            if (!k.isDirectory()) continue;
+            if (isIgnoredDir(k.getName())) continue;
+            String t = scanDescription(k, depth + 1);
+            if (t != null) return t;
+        }
+        return null;
+    }
+
+    private static boolean isIgnoredDir(String name) {
+        if (name == null) return true;
+        String n = name.toLowerCase(Locale.ROOT);
+        return n.equals("node_modules") || n.equals("workbench") || n.equals(".git") || n.equals("build") || n.equals("dist") || n.equals("library") || n.equals("temp") || n.equals("logs");
+    }
+
+    private static String cleanDesc(String t) {
+        if (t == null) return null;
+        String s = t.replace('\uFEFF', ' ').trim();
+        if (s.isEmpty()) return null;
+        // 去掉明显是路径提示/占位说明的噪音行
+        String[] lines = s.split("\\R");
+        StringBuilder sb = new StringBuilder();
+        for (String line : lines) {
+            String l = line.trim();
+            if (l.isEmpty()) { if (sb.length() > 0 && sb.charAt(sb.length() - 1) != '\n') sb.append('\n'); continue; }
+            if (l.startsWith("在代码中获取模组根目录")) continue;
+            if (l.equals("这个目录下的所有文件都会被一起导出（打开查看说明）.txt")) continue;
+            if (sb.length() > 0 && sb.charAt(sb.length() - 1) != '\n') sb.append('\n');
+            sb.append(l);
+            if (sb.length() > 600) break;
+        }
+        String out = sb.toString().trim();
+        if (out.isEmpty()) return null;
+        return out.length() > 600 ? out.substring(0, 600) + "…" : out;
     }
 
     /** 排序分档：0 框架/前置，1 代码扩展，2 数据表，3 资源，4 其它。 */
@@ -91,7 +228,7 @@ public final class ModProfile {
         for (String n : names) {
             File f = new File(root, n);
             if (!f.isFile()) continue;
-            String t = text(f);
+            String t = text(f, 4096);
             if (t == null) continue;
             String first = t.trim().split("\\R", 2)[0].trim();
             if (!first.isEmpty()) return first;
@@ -103,7 +240,7 @@ public final class ModProfile {
         for (String n : names) {
             File f = new File(root, n);
             if (!f.isFile()) continue;
-            String t = text(f);
+            String t = text(f, 256 * 1024);
             if (t == null) continue;
             t = t.trim();
             if (!t.isEmpty()) return t.length() > 600 ? t.substring(0, 600) + "…" : t;
@@ -115,7 +252,7 @@ public final class ModProfile {
         List<String> out = new ArrayList<>();
         File f = new File(root, name);
         if (!f.isFile()) return out;
-        String t = text(f);
+        String t = text(f, 256 * 1024);
         if (t == null) return out;
         for (String line : t.split("\\R")) {
             String s = line.trim();
@@ -125,10 +262,10 @@ public final class ModProfile {
         return out;
     }
 
-    private static String text(File f) {
+    private static String text(File f, long maxBytes) {
         try {
             long len = f.length();
-            if (len <= 0 || len > 256 * 1024) return null;
+            if (len <= 0 || len > maxBytes) return null;
             return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
         } catch (Throwable t) {
             return null;

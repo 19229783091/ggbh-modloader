@@ -43,65 +43,89 @@ public final class ModInspectReport {
     public final List<AssertFinding> asserts = new ArrayList<>();
     public final Set<String> apiRefs = new LinkedHashSet<>();
     public final List<String> warnings = new ArrayList<>();
+    public final List<String> suggestions = new ArrayList<>();
     public int risk;
     public String riskText = "低";
     /** 引擎版本与包版本是否同小版本，来自 CompatCatalog。 */
     public String engineVersion = CompatCatalog.ENGINE_VERSION;
+    /** 自动识别的简介（来自 ModProfile），供 UI 直接展示。 */
+    public String description = "";
+    public String author = "";
+    public String version = "";
+    public String gameVersion = "";
+    public String modType = "";
 
     public String toText() {
         StringBuilder sb = new StringBuilder();
         sb.append(title).append("\n");
         sb.append("ID ").append(id.length() > 12 ? id.substring(0, 12) + "…" : id).append("　");
         sb.append(standard ? "标准包" : "非标准包（缺 ModExportData.cache）").append("\n");
-        sb.append("体积 ").append(pretty(bytes)).append("　文件 ").append(fileCount).append(" 个\n");
-        sb.append("兼容风险 ").append(riskText).append("　引擎 ").append(engineVersion).append("\n\n");
+        sb.append("体积 ").append(pretty(bytes)).append("　文件 ").append(fileCount)
+          .append("　风险 ").append(riskText).append("\n");
+        if (modType != null && !modType.isEmpty()) sb.append("类型 ").append(modType).append("\n");
+        if (version != null && !version.isEmpty()) sb.append("版本 ").append(version).append("\n");
+        if (author != null && !author.isEmpty()) sb.append("作者 ").append(author).append("\n");
+        if (gameVersion != null && !gameVersion.isEmpty()) sb.append("适用版本 ").append(gameVersion).append("\n");
+        sb.append("引擎目标 ").append(engineVersion).append("\n");
+        if (description != null && !description.isEmpty()) sb.append("\n【简介】\n").append(description).append("\n");
+        sb.append("\n");
 
-        if (!counts.isEmpty()) {
-            sb.append("【内容构成】\n");
-            for (Map.Entry<String, Integer> e : counts.entrySet()) {
-                if (e.getValue() > 0) sb.append("  ").append(e.getKey()).append(" × ").append(e.getValue()).append("\n");
-            }
+        sb.append("【构成】\n");
+        if (counts.isEmpty()) sb.append("（空目录）\n");
+        for (Map.Entry<String, Integer> e : counts.entrySet()) {
+            sb.append("  ").append(e.getKey()).append("  ×").append(e.getValue()).append("\n");
+        }
+        if (bundleCount > 0) {
+            sb.append("  AssetBundle ").append(bundleCount).append(" 个");
+            if (!bundleVersions.isEmpty()) sb.append("，出包版本 ").append(join(bundleVersions));
             sb.append("\n");
         }
+        sb.append("\n");
 
-        sb.append("【资源包】").append(bundleCount).append(" 个");
-        if (!bundleVersions.isEmpty()) sb.append("，出包版本 ").append(join(bundleVersions));
-        sb.append("\n\n");
+        if (!apiRefs.isEmpty()) {
+            sb.append("【引用到的游戏接口】\n");
+            sb.append("  ").append(join(apiRefs)).append("\n\n");
+        }
 
         if (!dlls.isEmpty()) {
-            sb.append("【程序集】").append(dlls.size()).append(" 个\n");
+            sb.append("【程序集】\n");
             for (DllFinding d : dlls) {
-                sb.append("  ").append(d.path).append("\n");
-                if (d.error != null) {
-                    sb.append("    读不了：").append(d.error).append("\n");
-                    continue;
-                }
-                sb.append("    ").append(d.clr).append(" / ").append(d.machine);
-                sb.append(d.harmony ? " / 引用 Harmony" : "");
-                sb.append(" / 字符串 ").append(d.strings).append("\n");
-                if (!d.apiHits.isEmpty()) sb.append("    引用游戏接口：").append(join(d.apiHits)).append("\n");
+                sb.append("  · ").append(d.path).append("\n");
+                if (d.error != null) { sb.append("    错误：").append(d.error).append("\n"); continue; }
+                sb.append("    CLR ").append(d.clr).append("　机器 ").append(d.machine)
+                  .append(d.harmony ? "　含 Harmony 补丁" : "").append("\n");
+                if (!d.apiHits.isEmpty()) sb.append("    命中接口：").append(join(d.apiHits)).append("\n");
             }
             sb.append("\n");
         }
 
         if (!asserts.isEmpty()) {
-            sb.append("【加密资源】").append(asserts.size()).append(" 个\n");
+            sb.append("【加密资源 assert*.bin】\n");
             for (AssertFinding a : asserts) {
-                sb.append("  ").append(a.path).append(" → ");
-                if (a.decrypted) sb.append("可解密（").append(a.profile).append("，" ).append(a.magic).append("）\n");
-                else sb.append("未能识别密文头（key 可能已随版本变化）\n");
+                sb.append("  · ").append(a.path).append("　");
+                if (a.decrypted) sb.append("已解密(").append(a.profile).append(") → ").append(a.magic);
+                else sb.append("未能识别（可能是新密钥/非 AES-CBC）");
+                sb.append("\n");
             }
             sb.append("\n");
         }
 
-        sb.append("【结论】\n");
         if (!warnings.isEmpty()) {
+            sb.append("【风险/冲突】\n");
             for (String w : warnings) sb.append("  · ").append(w).append("\n");
-        } else {
-            sb.append("  · 没发现明显风险。\n");
+            sb.append("\n");
         }
-        sb.append("  · 这是静态体检：引用到的接口仍在，不代表运行时一定可用；");
-        sb.append("真正的冒烟要起游戏加载这个 Mod 才能确认。\n");
+        if (!suggestions.isEmpty()) {
+            sb.append("【建议】\n");
+            for (String s : suggestions) sb.append("  · ").append(s).append("\n");
+            sb.append("\n");
+        }
+
+        sb.append("【结论】\n");
+        sb.append("这是静态体检，不代表运行时一定可用；");
+        if (risk == 0) sb.append("目前没看到明显风险点。\n");
+        else if (risk == 1) sb.append("有少量可能随版本漂移的接口引用或兼容提醒，建议先单独测这个 Mod。\n");
+        else sb.append("存在高风险信号（深度接口依赖/补丁/冲突/加密异常），建议先单独测试、排查冲突后再和其它 Mod 一起启用。\n");
         return sb.toString();
     }
 
@@ -114,15 +138,20 @@ public final class ModInspectReport {
             j.put("bytes", bytes);
             j.put("fileCount", fileCount);
             j.put("generatedAt", generatedAt);
-            j.put("bundleCount", bundleCount);
-            j.put("bundleVersions", new org.json.JSONArray(bundleVersions));
-            j.put("apiRefs", new org.json.JSONArray(apiRefs));
             j.put("risk", risk);
             j.put("riskText", riskText);
             j.put("engineVersion", engineVersion);
+            j.put("modType", modType);
+            j.put("version", version);
+            j.put("author", author);
+            j.put("gameVersion", gameVersion);
+            j.put("description", description);
             org.json.JSONObject c = new org.json.JSONObject();
             for (Map.Entry<String, Integer> e : counts.entrySet()) c.put(e.getKey(), e.getValue());
             j.put("counts", c);
+            j.put("bundleCount", bundleCount);
+            j.put("bundleVersions", new org.json.JSONArray(bundleVersions));
+            j.put("apiRefs", new org.json.JSONArray(apiRefs));
             org.json.JSONArray da = new org.json.JSONArray();
             for (DllFinding d : dlls) {
                 org.json.JSONObject o = new org.json.JSONObject();
@@ -147,6 +176,7 @@ public final class ModInspectReport {
             }
             j.put("asserts", aa);
             j.put("warnings", new org.json.JSONArray(warnings));
+            j.put("suggestions", new org.json.JSONArray(suggestions));
             return j.toString(1);
         } catch (Throwable t) {
             return "{\"error\":\"" + t.getClass().getSimpleName() + "\"}";

@@ -57,19 +57,27 @@ public final class InspectActivity extends Activity {
         status.setPadding(0, dp(4), 0, dp(12));
         root.addView(status);
 
-        // 介绍区：包里自带的 author/version/介绍 文件，先给用户一个“这 Mod 是什么”的答案
+        // 介绍区：自动识别包内 author/version/介绍/README/distribution 等信息
         TextView intro = new TextView(this);
         intro.setTextColor(0xFF9FB3C8);
         intro.setTextSize(12f);
+        intro.setLineSpacing(0f, 1.2f);
         intro.setPadding(0, 0, 0, dp(10));
         ModRepository.Entry entry = findEntry(id);
         ModProfile prof = ModProfile.read(ModRepository.content(entry), title,
                 entry == null || entry.standard);
-        intro.setText(prof.type
-                + (prof.version != null ? " · v" + prof.version : "")
-                + (prof.author != null ? " · " + prof.author : "")
-                + (prof.gameVersion != null ? " · 适用 " + prof.gameVersion : "")
-                + "\n" + (prof.description != null ? prof.description : "（包里没有介绍文件，可看下方体检报告）"));
+        StringBuilder ib = new StringBuilder();
+        ib.append(prof.type);
+        if (prof.version != null) ib.append(" · v").append(prof.version);
+        if (prof.author != null) ib.append(" · ").append(prof.author);
+        if (prof.gameVersion != null) ib.append(" · 适用 ").append(prof.gameVersion);
+        ib.append("\n\n");
+        if (prof.description != null && !prof.description.trim().isEmpty()) {
+            ib.append("【功能介绍】\n").append(prof.description.trim());
+        } else {
+            ib.append("【功能介绍】\n未识别到 Mod 简介。可在 Mod 根目录或 ModAssets 放 介绍.txt / description.txt / README.md，管理器会自动展示。");
+        }
+        intro.setText(ib.toString());
         root.addView(intro);
 
         ScrollView scroll = new ScrollView(this);

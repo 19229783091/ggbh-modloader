@@ -35,6 +35,10 @@ public final class HostApplication extends Application {
         if (!gameProcess) return;
 
         try {
+            // 方案1：登录/隐私链路。仅在组件齐全时启用，失败不阻断游戏启动但会记录。
+            LoginBridge.install(this);
+            LoginBridge.verifyOriginal(this);
+
             SigCheck.verify(this);                  // 多渠道引擎定位（签名校验默认关闭）
             gameApk  = SigCheck.gameApk;
             gameInfo = SigCheck.gameInfo;

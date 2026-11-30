@@ -53,6 +53,7 @@ public final class ManagerActivity extends Activity {
     private LinearLayout list;
     private TextView status;
     private volatile boolean busy;
+    private volatile String filterText = "";
     /** 每个条目的自我介绍，refresh 时在后台算好。 */
     private final Map<String, ModProfile> profiles = new HashMap<>();
 
@@ -107,6 +108,7 @@ public final class ManagerActivity extends Activity {
         actions2.setPadding(0, dp(6), 0, 0);
         actions2.addView(button("查看日志", v -> showLog()));
         actions2.addView(button("复制日志", v -> copyLog()));
+        actions2.addView(button("抓取日志", v -> captureLogs()));
         actions2.addView(button("自动排序", v -> autoOrder()));
         root.addView(actions2);
 
@@ -114,13 +116,32 @@ public final class ManagerActivity extends Activity {
         actions3.setOrientation(LinearLayout.HORIZONTAL);
         actions3.setPadding(0, dp(6), 0, 0);
         actions3.addView(button("检测 Mod", v -> detectAll()));
+        actions3.addView(button("环境自检", v -> selfCheck()));
+        actions3.addView(button("问题总结", v -> showIssueSummary()));
         root.addView(actions3);
+
+        android.widget.EditText filter = new android.widget.EditText(this);
+        filter.setHint("搜索 Mod 名称/简介/作者/类型…");
+        filter.setTextColor(0xFFD5DBE5);
+        filter.setHintTextColor(0xFF667085);
+        filter.setTextSize(13f);
+        filter.setSingleLine(true);
+        filter.setBackgroundColor(0xFF141A22);
+        filter.setPadding(dp(10), dp(8), dp(10), dp(8));
+        filter.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            public void onTextChanged(CharSequence s, int st, int b, int c) { filterText = String.valueOf(s).trim().toLowerCase(java.util.Locale.US); refresh(); }
+            public void afterTextChanged(android.text.Editable s) {}
+        });
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        flp.topMargin = dp(8);
+        root.addView(filter, flp);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        list.setPadding(0, dp(14), 0, 0);
+        list.setPadding(0, dp(10), 0, 0);
         scroll.addView(list);
         root.addView(scroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -256,21 +277,28 @@ public final class ManagerActivity extends Activity {
                 profiles.clear();
                 profiles.putAll(fresh);
                 list.removeAllViews();
-                status.setText(String.format("仓库 %d 项 · 引擎目录 %s · ABI %s",
-                        entries.size(),
-                        repo.gameRoot.getAbsolutePath(),
-                        Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "?"));
-
+                String ft = filterText == null ? "" : filterText;
+                int enabledCount = 0; for (ModRepository.Entry e : entries) if (e.enabled) enabledCount++;
+                int shown = 0;
                 if (entries.isEmpty()) {
+                    status.setText(String.format("仓库 0 项 · ABI %s",
+                            Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "?"));
                     TextView empty = new TextView(this);
-                    empty.setText("还没有 Mod。点「导入 zip」选电脑端导出的压缩包，\n或用「导入文件夹」直接选手机上的 Mod 目录。");
+                    empty.setText("还没有 Mod。点「导入 zip」选电脑端导出的压缩包，\n或用「导入文件夹」直接选手机上的 Mod 目录。\n\n提示：导入后可用「检测 Mod」自动识别简介、依赖、资源冲突和 M/F 立绘冲突风险。");
                     empty.setTextColor(0xFF667085);
                     empty.setTextSize(13f);
+                    empty.setLineSpacing(0f, 1.2f);
                     list.addView(empty);
                     return;
                 }
 
                 for (ModRepository.Entry e : entries) {
+                    ModProfile prof = profiles.get(e.id);
+                    if (!ft.isEmpty()) {
+                        String hay = (e.title + " " + (prof != null ? prof.type + " " + prof.author + " " + prof.version + " " + prof.description : "")).toLowerCase(java.util.Locale.US);
+                        if (!hay.contains(ft)) continue;
+                    }
+                    shown++;
                     LinearLayout row = new LinearLayout(this);
                     row.setOrientation(LinearLayout.HORIZONTAL);
                     row.setGravity(Gravity.CENTER_VERTICAL);
@@ -278,15 +306,25 @@ public final class ManagerActivity extends Activity {
 
                     TextView name = new TextView(this);
                     String seq = e.order == Integer.MAX_VALUE ? "–" : String.valueOf(e.order + 1);
-                    ModProfile prof = profiles.get(e.id);
-                    name.setText((e.pinned ? "📌 " : "") + seq + ". " + e.title
-                            + "\n" + pretty(e.bytes) + " · " + e.files + " 文件"
-                            + (prof != null ? " · " + prof.brief() : "")
-                            + (e.hasCode ? " · 含 C# 代码" : "")
-                            + (e.hasBundles ? " · 含资源包" : "")
-                            + (e.standard ? "" : " · 非标准包"));
+                    StringBuilder card = new StringBuilder();
+                    card.append(e.pinned ? "📌 " : "").append(seq).append(". ").append(e.title);
+                    card.append("\n").append(prof != null ? prof.brief() : (e.standard ? "其它" : "非标准包"));
+                    card.append(" · ").append(pretty(e.bytes)).append(" · ").append(e.files).append(" 文件");
+                    if (e.hasCode) card.append(" · 含C#代码");
+                    if (e.hasBundles) card.append(" · 含资源包");
+                    if (!e.standard) card.append(" · 非标准包");
+                    String desc = prof != null ? prof.description : null;
+                    if (desc != null && !desc.trim().isEmpty()) {
+                        String d = desc.replaceAll("\\s+", " ").trim();
+                        if (d.length() > 72) d = d.substring(0, 72) + "…";
+                        card.append("\n简介：").append(d);
+                    } else {
+                        card.append("\n简介：未识别到 Mod 简介（可在包内放 介绍.txt/description.txt/README.md）");
+                    }
+                    name.setText(card.toString());
                     name.setTextColor(0xFFD5DBE5);
                     name.setTextSize(13f);
+                    name.setLineSpacing(0f, 1.15f);
                     row.addView(name, new LinearLayout.LayoutParams(0,
                             LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -325,6 +363,17 @@ public final class ManagerActivity extends Activity {
                             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                     lp.bottomMargin = dp(8);
                     list.addView(row, lp);
+                }
+                status.setText(String.format("仓库 %d 项（启用 %d）%s · ABI %s",
+                        entries.size(), enabledCount,
+                        ft.isEmpty() ? "" : " · 显示 " + shown,
+                        Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "?"));
+                if (shown == 0 && !ft.isEmpty()) {
+                    TextView empty = new TextView(this);
+                    empty.setText("没有匹配的 Mod。可清空搜索词或按名称/作者/简介/类型搜索。");
+                    empty.setTextColor(0xFF667085);
+                    empty.setTextSize(13f);
+                    list.addView(empty);
                 }
             });
         });
@@ -684,7 +733,7 @@ public final class ManagerActivity extends Activity {
         return sb.toString();
     }
 
-    /** 自动检测：识别每个 Mod 的类型/作者/版本/简介，检查依赖与资源冲突，写 profile.txt 并展示。 */
+    /** 自动检测：识别类型/简介/依赖/资源冲突/已知风险组合，生成可滚动报告。 */
     private void detectAll() {
         if (busy) return;
         busy = true;
@@ -693,17 +742,25 @@ public final class ManagerActivity extends Activity {
             try {
                 List<ModRepository.Entry> entries = repo.entries();
                 Map<String, ModProfile> fresh = new HashMap<>();
-                Map<String, List<String>> owners = new HashMap<>();   // 相对路径 -> 拥有者标题
+                Map<String, List<String>> owners = new HashMap<>();
                 StringBuilder report = new StringBuilder();
+                StringBuilder conflictsText = new StringBuilder();
                 int conflicts = 0;
+                int enabled = 0, hasMusi = 0, hasFatury = 0, hasShenshi = 0, heavy = 0;
                 for (ModRepository.Entry e : entries) {
                     File root = ModRepository.content(e);
                     ModProfile p = ModProfile.read(root, e.title, e.standard);
                     fresh.put(e.id, p);
+                    if (e.enabled) enabled++;
                     for (String dep : p.dependencies) {
                         if (!hasMod(entries, dep)) p.missingDependencies.add(dep);
                     }
-                    // 资源冲突：同一相对路径被多个 Mod 提供，后加载者会覆盖前者
+                    String low = ((e.title == null ? "" : e.title) + " " + (p.description == null ? "" : p.description)).toLowerCase(java.util.Locale.US);
+                    boolean m = low.contains("musi") || low.contains("m框架") || low.contains("m-frame") || hasFileName(root, "MOD_B98Qea.dll");
+                    boolean f = hasFileName(root, "Fatury.dll") || low.contains("fatury") || low.contains("f框架");
+                    boolean s = low.contains("神识传音") || low.contains("xsmsx1") || hasFileName(root, "MOD_XSMSX1.dll");
+                    if (m) hasMusi++; if (f) hasFatury++; if (s) hasShenshi++;
+                    if (p.bytes > 200L * 1024 * 1024 || p.files > 800) heavy++;
                     for (String rel : resourcePaths(root, 6000)) {
                         List<String> ls = owners.get(rel);
                         if (ls == null) { ls = new ArrayList<>(); owners.put(rel, ls); }
@@ -712,44 +769,42 @@ public final class ManagerActivity extends Activity {
                     String intro = p.type + (p.version != null ? " · v" + p.version : "")
                             + (p.author != null ? " · " + p.author : "")
                             + (p.gameVersion != null ? " · 适用 " + p.gameVersion : "")
-                            + "\n" + (p.description != null ? p.description : "（包里没有介绍文件）")
+                            + "\n简介：" + (p.description != null ? p.description : "未识别到 Mod 简介（可放 介绍.txt/description.txt/README.md）")
                             + "\n文件 " + p.files + " · " + pretty(p.bytes)
                             + (p.standard ? "" : " · 非标准包（游戏不会加载）")
-                            + "\n依赖：" + (p.dependencies.isEmpty() ? "无" : String.join("、", p.dependencies))
-                            + (p.missingDependencies.isEmpty() ? "" : "\n缺前置：" + String.join("、", p.missingDependencies));
-                    try {
-                        RuntimeInstaller.writeText(new File(e.dir, "profile.txt"), intro);
-                    } catch (Throwable ignore) { }
+                            + "\n依赖：" + (p.dependencies.isEmpty() ? "无" : joinText(p.dependencies))
+                            + (p.missingDependencies.isEmpty() ? "" : "\n缺前置：" + joinText(p.missingDependencies))
+                            + (m ? "\n特征：检测到 M/MUSI 立绘框架" : "")
+                            + (f ? "\n特征：检测到 Fatury/F框架" : "")
+                            + (s ? "\n特征：检测到神识传音/大表格类 Mod" : "");
+                    try { RuntimeInstaller.writeText(new File(e.dir, "profile.txt"), intro); } catch (Throwable ignore) { }
                     report.append("■ ").append(e.title).append("\n").append(intro).append("\n\n");
                 }
-                StringBuilder ex = new StringBuilder();
-            if (conflicts > 0) ex.append("（只比对 .ab/.png 等真实资源文件，unity 导出的 .meta 包装文件与说明文件不算冲突）\n");
                 for (Map.Entry<String, List<String>> en : owners.entrySet()) {
                     if (en.getValue().size() < 2) continue;
                     conflicts++;
-                    if (ex.length() < 900) {
-                        ex.append("· ").append(en.getKey()).append(" ← ")
-                          .append(String.join(" / ", en.getValue())).append('\n');
+                    if (conflictsText.length() < 1800) {
+                        conflictsText.append("· ").append(en.getKey()).append(" ← ")
+                                .append(joinText(en.getValue(), " / ")).append('\n');
                     }
                 }
-                String text;
-                if (conflicts == 0) {
-                    text = "没有检测到资源冲突。\n\n" + report;
-                } else {
-                    text = "资源冲突 " + conflicts + " 条（后加载的会覆盖先加载的）：\n" + ex + "\n" + report;
-                }
-                final String out = text;
+                StringBuilder head = new StringBuilder();
+                head.append("已扫描 ").append(entries.size()).append(" 个 Mod，启用 ").append(enabled).append(" 个。\n");
+                if (enabled >= 20) head.append("⚠ 启用数量较多：建议先保留核心框架+当前玩法Mod，分批测试，避免启动期内存峰值和补丁冲突叠加。\n");
+                if (hasMusi > 0 && hasFatury > 0) head.append("⚠ 检测到 M/MUSI 与 Fatury/F框架同时存在：两者立绘/资源方案可能冲突，建议只保留一个，排查崩溃时二选一测试。\n");
+                if (hasShenshi > 0) head.append("⚠ 检测到神识传音/大表格类 Mod：若“用久了崩溃/进不去”，先单独启用它，并关闭其他大表格/大资源 Mod 排查。\n");
+                if (heavy > 0) head.append("⚠ 有 ").append(heavy).append(" 个大体积/多文件 Mod：建议减少同时启用数量，优先单独验证。\n");
+                if (conflicts == 0) head.append("资源文件冲突：未检测到（仅比对 .ab/.png 等真实资源，.meta/说明文件不算）。\n");
+                else head.append("资源文件冲突：").append(conflicts).append(" 条（后加载覆盖先加载）。\n").append(conflictsText);
+                head.append("\n—— 详细识别 ——\n\n").append(report);
+                final String out = head.toString();
                 final int conflictCount = conflicts;
+                final int enabledCount = enabled;
                 runOnUiThread(() -> {
-                    profiles.clear();
-                    profiles.putAll(fresh);
-                    status.setText("检测完成：" + entries.size() + " 个 Mod"
+                    profiles.clear(); profiles.putAll(fresh);
+                    status.setText("检测完成：" + entries.size() + " 个 Mod，启用 " + enabledCount
                             + (conflictCount == 0 ? "，无资源冲突" : "，冲突 " + conflictCount + " 条"));
-                    new AlertDialog.Builder(this)
-                            .setTitle("Mod 检测结果")
-                            .setMessage(out.length() > 20000 ? out.substring(0, 20000) + "\n…" : out)
-                            .setPositiveButton("知道了", null)
-                            .show();
+                    showBigText("Mod 检测结果", out);
                     refresh();
                 });
             } catch (Throwable t) {
@@ -759,6 +814,46 @@ public final class ManagerActivity extends Activity {
                 busy = false;
             }
         });
+    }
+
+    private void showBigText(String title, String msg) {
+        TextView tv = new TextView(this);
+        tv.setText(msg == null ? "" : msg);
+        tv.setTextColor(0xFFD5DBE5);
+        tv.setTextSize(12f);
+        tv.setTextIsSelectable(true);
+        tv.setPadding(dp(16), dp(8), dp(16), dp(8));
+        tv.setLineSpacing(0f, 1.2f);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(tv, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setView(sv)
+                .setPositiveButton("知道了", null)
+                .setNeutralButton("复制", (d, w) -> AppLog.copyToClipboard(this, msg))
+                .show();
+    }
+
+    private boolean hasFileName(File root, String name) {
+        if (root == null || name == null) return false;
+        File[] stack = root.listFiles();
+        if (stack == null) return false;
+        java.util.ArrayDeque<File> q = new java.util.ArrayDeque<>();
+        for (File f : stack) q.add(f);
+        int seen = 0;
+        while (!q.isEmpty() && seen++ < 4000) {
+            File f = q.poll();
+            if (f == null) continue;
+            if (f.isFile()) {
+                if (name.equalsIgnoreCase(f.getName())) return true;
+            } else if (f.isDirectory()) {
+                String n = f.getName();
+                if ("node_modules".equals(n) || ".git".equals(n) || "Workbench".equals(n)) continue;
+                File[] kids = f.listFiles();
+                if (kids != null) for (File k : kids) q.add(k);
+            }
+        }
+        return false;
     }
 
     /** 一个 Mod 提供的资源相对路径（ModRes/ModAssets/ModExcel 下），用于冲突检测。 */
@@ -772,6 +867,147 @@ public final class ManagerActivity extends Activity {
         return out;
     }
 
+    private void selfCheck() {
+        if (busy) return;
+        busy = true;
+        status.setText("正在环境自检…");
+        io.execute(() -> {
+            try {
+                StringBuilder sb = new StringBuilder();
+                sb.append("【设备/应用】\n");
+                sb.append("设备：").append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
+                        .append("  API ").append(Build.VERSION.SDK_INT).append("\n");
+                sb.append("ABI：").append(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "?").append("\n");
+                sb.append("应用包：").append(getPackageName()).append("\n");
+                try { sb.append("版本：").append(getPackageManager().getPackageInfo(getPackageName(), 0).versionName).append("\n"); } catch (Throwable ignore) {}
+                sb.append("\n【原版游戏】\n");
+                try {
+                    SigCheck.verify(this);
+                    android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(SigCheck.gamePkg, 0);
+                    android.content.pm.ApplicationInfo ai = pi.applicationInfo;
+                    boolean hasIl2cpp = ai != null && ai.nativeLibraryDir != null && new File(ai.nativeLibraryDir, "libil2cpp.so").isFile();
+                    sb.append("包名：").append(SigCheck.gamePkg).append("  版本：").append(SigCheck.gameVer).append("\n");
+                    sb.append("libil2cpp：").append(hasIl2cpp ? "有" : "无").append("  签名：已通过/兼容模式\n");
+                    if (!hasIl2cpp) sb.append("风险：未找到 libil2cpp.so，无法启动模组化游戏。\n");
+                } catch (Throwable t) {
+                    sb.append("检测失败：").append(t.getClass().getSimpleName()).append(" ").append(t.getMessage()).append("\n");
+                }
+                sb.append("\n【登录/隐私组件（方案1）】\n");
+                boolean hasPrivacy = hasNative("libggbhprivacy.so");
+                boolean hasNotice = hasNative("libggbhnotice.so");
+                boolean hasDobby = hasNative("libdobby.so");
+                boolean hasLoginClass = hasClass("com.guigugame.modhost.LoginPrivacy");
+                sb.append("libggbhprivacy.so：").append(hasPrivacy ? "有" : "缺失").append("\n");
+                sb.append("libggbhnotice.so：").append(hasNotice ? "有" : "缺失").append("\n");
+                sb.append("libdobby.so：").append(hasDobby ? "有" : "缺失").append("\n");
+                sb.append("LoginPrivacy 类：").append(hasLoginClass ? "有" : "缺失").append("\n");
+                sb.append("LoginBridge：installed=").append(LoginBridge.isInstalled()).append(" reason=").append(LoginBridge.reason()).append("\n");
+                if (!hasPrivacy || !hasLoginClass) {
+                    sb.append("结论：登录链路组件不完整，无法保证 TapTap 登录。不能误报为已修复。\n");
+                    sb.append("建议：安装包含闭源登录链路的验证包或用 CI 产物验证补齐后的版本。\n");
+                } else if (!hasNotice || !hasDobby) {
+                    sb.append("结论：核心 LoginPrivacy 已存在，但 notice/dobby 缺失，登录或稳定性仍可能受影响，请以真机验证为准。\n");
+                } else {
+                    sb.append("结论：登录链路核心组件齐全。若管理器里仍不能登录，请复制日志查看 TapTap/Login/Privacy/WebView 报错。\n");
+                }
+                sb.append("\n【Mod 概览】\n");
+                List<ModRepository.Entry> entries = repo.entries();
+                int enabled=0,musi=0,fatury=0,shenshi=0,nostd=0;
+                for (ModRepository.Entry e : entries) {
+                    if (e.enabled) enabled++;
+                    if (!e.standard) nostd++;
+                    File root = ModRepository.content(e);
+                    ModProfile p = ModProfile.read(root, e.title, e.standard);
+                    String low = (e.title+" "+(p.description==null?"":p.description)).toLowerCase(java.util.Locale.US);
+                    if (low.contains("musi")||low.contains("m框架")||hasFileName(root,"MOD_B98Qea.dll")) musi++;
+                    if (low.contains("fatury")||low.contains("f框架")||hasFileName(root,"Fatury.dll")) fatury++;
+                    if (low.contains("神识传音")||low.contains("xsmsx1")||hasFileName(root,"MOD_XSMSX1.dll")) shenshi++;
+                }
+                sb.append("总数 ").append(entries.size()).append("，启用 ").append(enabled).append("，非标准包 ").append(nostd).append("\n");
+                if (musi>0 && fatury>0) sb.append("风险：同时检测到 M/MUSI 与 Fatury/F框架，可能立绘冲突/崩溃，建议二选一。\n");
+                if (shenshi>0) sb.append("风险：检测到神识传音/大表格类 Mod，长时间运行可能崩溃，建议单独排查。\n");
+                if (enabled>=20) sb.append("风险：启用 Mod 较多，建议分批启用排查。\n");
+                final String out = sb.toString();
+                runOnUiThread(() -> { status.setText("环境自检完成"); showBigText("环境自检", out); });
+            } catch (Throwable t) {
+                Log.e(TAG, "selfCheck failed", t);
+                runOnUiThread(() -> status.setText("环境自检失败：" + t.getClass().getSimpleName()));
+            } finally { busy = false; }
+        });
+    }
+
+    private void showIssueSummary() {
+        if (busy) return;
+        busy = true;
+        status.setText("正在生成问题总结…");
+        io.execute(() -> {
+            try {
+                List<ModRepository.Entry> entries = repo.entries();
+                StringBuilder sb = new StringBuilder();
+                int enabled=0,musi=0,fatury=0,shenshi=0,nostd=0,missingDep=0;
+                for (ModRepository.Entry e : entries) {
+                    if (e.enabled) enabled++;
+                    if (!e.standard) nostd++;
+                    File root = ModRepository.content(e);
+                    ModProfile p = ModProfile.read(root, e.title, e.standard);
+                    for (String dep : p.dependencies) if (!hasMod(entries, dep)) missingDep++;
+                    String low = (e.title+" "+(p.description==null?"":p.description)).toLowerCase(java.util.Locale.US);
+                    if (low.contains("musi")||low.contains("m框架")||hasFileName(root,"MOD_B98Qea.dll")) musi++;
+                    if (low.contains("fatury")||low.contains("f框架")||hasFileName(root,"Fatury.dll")) fatury++;
+                    if (low.contains("神识传音")||low.contains("xsmsx1")||hasFileName(root,"MOD_XSMSX1.dll")) shenshi++;
+                }
+                sb.append("【问题总结】\n");
+                sb.append("启用 ").append(enabled).append("/").append(entries.size()).append("，非标准包 ").append(nostd).append("，缺前置 ").append(missingDep).append("\n\n");
+                if (musi>0 && fatury>0) sb.append("1. M框架与F框架立绘冲突风险：检测到同时存在。建议只保留一个立绘框架，先禁用另一个重启测试。\n\n");
+                if (shenshi>0) sb.append("2. 神识传音/大表格 Mod 长时间崩溃风险：建议单独启用神识传音，关闭其它大表格/大资源 Mod，观察是否仍“用久了崩溃”。\n\n");
+                if (enabled>=20) sb.append("3. Mod 过多：启用数较多会增加启动期内存峰值、表格补丁和资源冲突概率。建议分批启用，每次5-10个排查。\n\n");
+                if (nostd>0) sb.append("4. 非标准包：缺 ModExportData.cache 的包不会被游戏加载。请用电脑端导出标准包或确认来源。\n\n");
+                if (missingDep>0) sb.append("5. 缺前置：有 Mod 声明依赖但仓库未找到，请先导入前置框架。\n\n");
+                sb.append("【登录问题】\n");
+                boolean hasPrivacy = hasNative("libggbhprivacy.so");
+                boolean hasLoginClass = hasClass("com.guigugame.modhost.LoginPrivacy");
+                if (!hasPrivacy || !hasLoginClass) {
+                    sb.append("当前包 TapTap 登录链路不完整（缺 libggbhprivacy.so 或 LoginPrivacy）。管理器内不能登录是阻断问题。\n");
+                } else {
+                    sb.append("登录链路组件已接入（方案1）。若仍不能登录，请抓取日志并检查 TapTap/Login/Privacy/WebView/ssl 错误；也确认原版游戏在本机可正常登录。\n");
+                }
+                sb.append("\n【建议操作】\n");
+                sb.append("· 崩溃/进不去：先点“自动排序”，再“检测 Mod”，按提示禁用冲突项；必要时只留框架+1个Mod二分排查。\n");
+                sb.append("· 识别不到介绍：在 Mod 根目录放 介绍.txt/description.txt/README.md。\n");
+                sb.append("· 需要排查启动问题：点“复制日志”，把 ggbh-*.log、hook.log、ModBridge/runtime.log 一起发出。\n");
+                final String out = sb.toString();
+                runOnUiThread(() -> { status.setText("问题总结已生成"); showBigText("问题总结", out); });
+            } catch (Throwable t) {
+                Log.e(TAG, "summary failed", t);
+                runOnUiThread(() -> status.setText("问题总结失败：" + t.getClass().getSimpleName()));
+            } finally { busy = false; }
+        });
+    }
+
+    private boolean hasNative(String name) {
+        try {
+            File f = new File(getApplicationInfo().nativeLibraryDir, name);
+            if (f.isFile()) return true;
+        } catch (Throwable ignore) {}
+        return false;
+    }
+
+    private boolean hasClass(String name) {
+        try { Class.forName(name, false, getClassLoader()); return true; } catch (Throwable ignore) { return false; }
+    }
+
+
+    private static String joinText(java.util.Collection<String> c) { return joinText(c, "、"); }
+    private static String joinText(java.util.Collection<String> c, String sep) {
+        if (c == null || c.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        for (String s : c) {
+            if (s == null) continue;
+            if (sb.length() > 0) sb.append(sep);
+            sb.append(s);
+        }
+        return sb.toString();
+    }
     private void collectPaths(File dir, String prefix, List<String> out, int limit) {
         if (dir == null || !dir.isDirectory() || out.size() >= limit) return;
         File[] kids = dir.listFiles();
@@ -864,6 +1100,40 @@ public final class ManagerActivity extends Activity {
             String text = AppLog.dump(this, 600);
             AppLog.copyToClipboard(this, text);
             toast("日志已复制（" + text.length() + " 字符）");
+        });
+    }
+
+    private void captureLogs() {
+        if (busy) return;
+        busy = true;
+        status.setText("正在抓取 logcat…");
+        io.execute(() -> {
+            try {
+                StringBuilder sb = new StringBuilder();
+                sb.append(AppLog.dump(this, 350));
+                sb.append("\n----- logcat -d (GGBHLoader/Unity/il2cpp/crash/TapTap) -----\n");
+                try {
+                    Process p = new ProcessBuilder("logcat", "-d", "-v", "threadtime", "*:V").redirectErrorStream(true).start();
+                    java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), "UTF-8"));
+                    String line; int n = 0;
+                    while ((line = br.readLine()) != null) {
+                        String l = line;
+                        if (l.contains("GGBHLoader") || l.contains("ggbh") || l.contains("Unity") || l.contains("il2cpp")
+                                || l.contains("AndroidRuntime") || l.contains("DEBUG") || l.contains("stack corruption")
+                                || l.contains("TapTap") || l.contains("Login") || l.contains("Privacy") || l.contains("taptap")) {
+                            sb.append(l).append("\n");
+                            if (++n > 600) { sb.append("…logcat 截断…\n"); break; }
+                        }
+                    }
+                    try { p.destroy(); } catch (Throwable ignore) {}
+                } catch (Throwable t) {
+                    sb.append("(logcat 不可用：").append(t.getClass().getSimpleName()).append(" ").append(t.getMessage()).append(")\n");
+                }
+                final String out = sb.toString();
+                runOnUiThread(() -> { status.setText("日志抓取完成"); showBigText("抓取日志", out); });
+            } catch (Throwable t) {
+                runOnUiThread(() -> toast("抓取失败：" + t.getMessage()));
+            } finally { busy = false; }
         });
     }
 
