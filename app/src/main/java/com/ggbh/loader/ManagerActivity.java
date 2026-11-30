@@ -10,6 +10,8 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.util.Log;
 import android.view.Gravity;
@@ -57,6 +59,7 @@ public final class ManagerActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         repo = new ModRepository(this);
+        requestNotifyPermission();
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -142,8 +145,57 @@ public final class ManagerActivity extends Activity {
     }
 
     private long lastProgressAt;
+    private long lastGuardAt;
 
     /** 后台线程调用：节流后把进度刷到状态栏（文件名/百分比）。 */
+    private void startGuard(String text) {
+        try {
+            Intent i = new Intent(this, ImportGuardService.class)
+                    .setAction(ImportGuardService.ACTION_START)
+                    .putExtra(ImportGuardService.EXTRA_TEXT, text);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i);
+            else startService(i);
+        } catch (Throwable t) { Log.w(TAG, "guard start failed", t); }
+    }
+
+    private void updateGuard(String text) {
+        try {
+            startService(new Intent(this, ImportGuardService.class)
+                    .setAction(ImportGuardService.ACTION_UPDATE)
+                    .putExtra(ImportGuardService.EXTRA_TEXT, text));
+        } catch (Throwable ignore) { }
+    }
+
+    private void stopGuard() {
+        try {
+            startService(new Intent(this, ImportGuardService.class)
+                    .setAction(ImportGuardService.ACTION_STOP));
+        } catch (Throwable ignore) { }
+    }
+
+    private final Handler ticker = new Handler(Looper.getMainLooper());
+    private Runnable tickTask;
+    private long tickStart;
+
+    /** 卡在「准备资源」这种没有细粒度进度的阶段时，至少让用户看到在动。 */
+    private void startTicker(String label) {
+        stopTicker();
+        tickStart = System.currentTimeMillis();
+        tickTask = new Runnable() {
+            @Override public void run() {
+                long s = (System.currentTimeMillis() - tickStart) / 1000;
+                status.setText(label + "…已 " + s + "s");
+                ticker.postDelayed(this, 1000);
+            }
+        };
+        ticker.post(tickTask);
+    }
+
+    private void stopTicker() {
+        if (tickTask != null) ticker.removeCallbacks(tickTask);
+        tickTask = null;
+    }
+
     private void updateStatus(String text) {
         runOnUiThread(() -> status.setText(text));
     }
@@ -159,9 +211,38 @@ public final class ManagerActivity extends Activity {
         boolean finished = total > 0 && done >= total;
         if (!finished && now - lastProgressAt < 250) return;
         lastProgressAt = now;
-        String line = phase + "… " + done + (total > 0 ? "/" + total : "")
-                + (total > 0 && total != -1 ? "（" + (done * 100 / Math.max(1, total)) + "%）" : "");
+        String line;
+        if (phase.startsWith("复制") || phase.startsWith("下载")) {
+            line = phase + "… " + mb(done) + (total > 0 ? " / " + mb(total) : "")
+                    + (total > 0 ? "（" + (done * 100 / Math.max(1, total)) + "%）" : "");
+        } else {
+            line = phase + "… " + done + (total > 0 ? "/" + total : "")
+                    + (total > 0 ? "（" + (done * 100 / Math.max(1, total)) + "%）" : "");
+        }
         runOnUiThread(() -> status.setText(line));
+        if (now - lastGuardAt > 800) {
+            lastGuardAt = now;
+            updateGuard(line);
+        }
+    }
+
+    private static String mb(long bytes) {
+        if (bytes < 1024) return bytes + "B";
+        if (bytes < 1024L * 1024) return String.format(java.util.Locale.ROOT, "%.1fKB", bytes / 1024.0);
+        if (bytes < 1024L * 1024 * 1024) return String.format(java.util.Locale.ROOT, "%.1fMB", bytes / 1048576.0);
+        return String.format(java.util.Locale.ROOT, "%.2fGB", bytes / 1073741824.0);
+    }
+
+    /** Android 13+ 通知权限；不批就退化成没通知栏，导入照样后台跑。 */
+    private void requestNotifyPermission() {
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                if (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 3001);
+                }
+            }
+        } catch (Throwable ignore) { }
     }
 
     private void refresh() {
@@ -405,19 +486,25 @@ public final class ManagerActivity extends Activity {
         if (req != REQ_ZIP) return;
         if (busy) { toast("上一个任务还没结束"); return; }
         busy = true;
-        status.setText("正在导入…");
+        status.setText("已转到后台导入（可切出去，进度看通知栏）");
+        startGuard("正在导入 Mod…");
+        startTicker("正在导入");
         io.execute(() -> {
             try {
                 updateStatus("正在解压…");
                 ModRepository.Entry imported = repo.importZip(this, uri, displayName(uri),
                         this::publishProgress);
-                runOnUiThread(() -> status.setText("正在准备资源…"));
+                startTicker("正在转换资源");
                 BundlePreparer.prepare(this, imported);
-                runOnUiThread(() -> { status.setText("导入完成"); refresh(); });
+                runOnUiThread(() -> { stopTicker(); status.setText("导入完成"); refresh(); });
             } catch (Throwable t) {
                 Log.e(TAG, "import failed", t);
-                toast("导入失败：" + t.getMessage());
-            } finally { busy = false; }
+                runOnUiThread(() -> stopTicker());
+                toast("导入失败：" + t);
+            } finally {
+                busy = false;
+                stopGuard();
+            }
         });
     }
 
@@ -428,7 +515,9 @@ public final class ManagerActivity extends Activity {
     private void importTree(Uri tree) {
         if (busy) { toast("上一个任务还没结束"); return; }
         busy = true;
-        status.setText("正在从文件夹导入…");
+        status.setText("已转到后台导入（可切出去，进度看通知栏）");
+        startGuard("正在从文件夹导入…");
+        startTicker("正在导入");
         io.execute(() -> {
             File tmp = repo.newStaging();
             try {
@@ -438,7 +527,7 @@ public final class ManagerActivity extends Activity {
                 if (n == 0) throw new IOException("文件夹里没有文件");
                 updateStatus("正在整理文件…");
                 ModRepository.Entry e = repo.importStaged(tmp, name, this::publishProgress);
-                updateStatus("正在准备资源…");
+                startTicker("正在转换资源");
                 BundlePreparer.prepare(this, e);
                 runOnUiThread(() -> {
                     status.setText(e.standard
@@ -449,10 +538,13 @@ public final class ManagerActivity extends Activity {
                 if (!e.standard) toast("非标准包已收下，但不能激活");
             } catch (Throwable t) {
                 Log.e(TAG, "folder import failed", t);
-                toast("导入失败：" + t.getMessage());
+                String msg = t.getMessage() == null ? t.toString() : t.getMessage();
+                toast("导入失败：" + msg);
             } finally {
                 try { RuntimeInstaller.deleteTree(tmp, tmp.getParentFile()); } catch (Exception ignore) { }
+                runOnUiThread(() -> stopTicker());
                 busy = false;
+                stopGuard();
             }
         });
     }
