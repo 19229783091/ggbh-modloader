@@ -74,8 +74,13 @@ jobs:
           HARMONY_RUNTIME_DIR: ${{ github.workspace }}/deps/rt/dotnet
         run: bash tools/04-build.sh
 
+      - name: 上传 APK 到 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v1.0.1 app/build/outputs/apk/release/ggbh-modloader-signed.apk --clobber
+
       - uses: actions/upload-artifact@v4
         with:
           name: ggbh-modloader-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: app/build/outputs/apk/release/ggbh-modloader-signed.apk
           if-no-files-found: error
