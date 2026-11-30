@@ -10,6 +10,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.ggbh.loader.analysis.ModInspectReport;
+import com.ggbh.loader.analysis.ModProfile;
 import com.ggbh.loader.analysis.ModInspector;
 
 import java.io.File;
@@ -55,6 +56,21 @@ public final class InspectActivity extends Activity {
         status.setTextSize(12f);
         status.setPadding(0, dp(4), 0, dp(12));
         root.addView(status);
+
+        // 介绍区：包里自带的 author/version/介绍 文件，先给用户一个“这 Mod 是什么”的答案
+        TextView intro = new TextView(this);
+        intro.setTextColor(0xFF9FB3C8);
+        intro.setTextSize(12f);
+        intro.setPadding(0, 0, 0, dp(10));
+        ModRepository.Entry entry = findEntry(id);
+        ModProfile prof = ModProfile.read(ModRepository.content(entry), title,
+                entry == null || entry.standard);
+        intro.setText(prof.type
+                + (prof.version != null ? " · v" + prof.version : "")
+                + (prof.author != null ? " · " + prof.author : "")
+                + (prof.gameVersion != null ? " · 适用 " + prof.gameVersion : "")
+                + "\n" + (prof.description != null ? prof.description : "（包里没有介绍文件，可看下方体检报告）"));
+        root.addView(intro);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -128,6 +144,15 @@ public final class InspectActivity extends Activity {
                 });
             }
         });
+    }
+
+    private ModRepository.Entry findEntry(String id) {
+        try {
+            for (ModRepository.Entry e : new ModRepository(this).entries()) {
+                if (e.id.equals(id)) return e;
+            }
+        } catch (Throwable ignore) { }
+        return null;
     }
 
     private int dp(int v) {
