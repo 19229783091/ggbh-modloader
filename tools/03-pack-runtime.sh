@@ -50,6 +50,20 @@ fi
 for dep in BridgeCompat.dll BridgeCompatProbes.dll BundlePrep.dll BundlePrep.runtimeconfig.json AssetsTools.NET.dll; do
   if [ -s "$ROOT/runtime/$dep" ]; then cp "$ROOT/runtime/$dep" "$WORK/rt/$dep"; fi
 done
+# 资源转换器（BundlePrep）编译产物：整目录挑选必需程序集，避免准备运行时缺 DLL 返回 -4
+PREP_OUT="$ROOT/runtime/BundlePrep/bin/Release/net8.0"
+if [ -d "$PREP_OUT" ]; then
+  for f in "$PREP_OUT"/*.dll "$PREP_OUT"/*.json; do
+    [ -s "$f" ] || continue
+    b=$(basename "$f")
+    case "$b" in
+      Bridge*) continue ;;
+      BundlePrep*|AssetsTools*|Mono.Cecil*|System.Text.Json*|Microsoft.Extensions.*|System.Runtime.CompilerServices.Unsafe*)
+        cp "$f" "$WORK/rt/$b" ;;
+    esac
+  done
+  echo "BundlePrep 已打包: $(ls "$PREP_OUT" | grep -c '^BundlePrep')  个主文件"
+fi
 if [ -n "${HARMONY_RUNTIME_DIR:-}" ]; then
   for dep in 0Harmony.dll MonoMod.Core.dll MonoMod.Utils.dll MonoMod.RuntimeDetour.dll MonoMod.Backports.dll MonoMod.ILHelpers.dll MonoMod.Iced.dll Mono.Cecil.dll; do
     if [ -s "$HARMONY_RUNTIME_DIR/$dep" ]; then cp "$HARMONY_RUNTIME_DIR/$dep" "$WORK/rt/$dep"; fi
