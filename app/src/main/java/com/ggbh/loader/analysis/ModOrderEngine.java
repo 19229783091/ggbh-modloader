@@ -149,18 +149,9 @@ public final class ModOrderEngine {
         }
     }
 
-    /** 0 框架 / 1 核心补丁 / 2 数据表 / 3 资源 / 4 其它；框架最先加载。 */
+    /** 0 框架/前置 / 1 代码扩展 / 2 数据表 / 3 资源 / 4 其它；框架最先加载。 */
     static int category(EntryRef e) {
-        if (e.payload == null) return 4;
-        boolean code = new File(e.payload, "ModCode").isDirectory();
-        boolean assets = new File(e.payload, "ModAssets").isDirectory();
-        boolean excel = new File(e.payload, "ModExcel").isDirectory();
-        boolean res = new File(e.payload, "ModRes").isDirectory();
-        if (code && !assets && !excel && !res) return 0;
-        if (assets) return 1;
-        if (excel) return 2;
-        if (res) return 3;
-        return 4;
+        return ModProfile.rankOf(e.payload, e.title);
     }
 
     private static String joinIds(List<EntryRef> list) {
