@@ -1,0 +1,124 @@
+using System.Reflection;
+using HarmonyLib;
+
+namespace GGBH.Compat;
+
+/// <summary>
+/// Grants the "残花败柳" postnatal luck that MOD_Tc85Yz expects for a raped NPC.
+///
+/// Why this is built here: the Mod inlines its luck ids as compile-time constants
+/// (-336709509 among them), but this game build's luck table (ConfRoleCreateFeature) has no row
+/// for those ids, so UnitActionLuckAdd silently does nothing and no luck ever appears. The Mod's
+/// own RoleEffect rows are effect definitions ("加堕落_301"), not luck rows, and the name
+/// "残花败柳" exists in neither LocalText nor TextBlock on this build.
+///
+/// So we define the row ourselves with the id the Mod uses, then grant it right after
+/// Birth.Fuck runs. Enabled when ModExportData/ModBridge/evil-luck.on exists.
+/// </summary>
+// Retired: the Mod supplies its own luck rows; hand-written ones polluted the table.
+internal static class EvilLuckFixUnused
+{
+    // The Mod's AddLuck guard is ConfRoleCreateFeature.GetItem(id); when the id is absent the
+    // call silently does nothing. None of these ids exist in this build, and the Mod ships only
+    // three of its own luck rows, so the missing ones are defined here in the same shape.
+    private static readonly (int Id, string Name, string Tips)[] Missing =
+    [
+        // Added by Rapes.RapeBy and read by RapeBattle.CallUnitHit: attack drops and damage taken
+        // rises with the rape count. The id is the marker; the effect lives in the Mod's own code.
+        (-406173830, "残花败柳", "不幸被敌人强上过，和敌人战斗时，攻击会随着被强上次数降低，而承伤会随着被强上次数提高"),
+        (-336709509, "不孕", "流产次数过多，已经不会怀孕了"),
+        (-1782743473, "有孕", "身怀六甲，行动多有不便"),
+        (-1306624676, "堕落·一级", "堕落体系的第一阶段"),
+        (920354678, "堕落·二级", "堕落体系的第二阶段"),
+        (604486182, "堕落·三级", "堕落体系的第三阶段"),
+        (-593851244, "堕落·四级", "堕落体系的第四阶段"),
+        (-629032638, "堕落·五级", "堕落体系的第五阶段")
+    ];
+
+    private static bool applied;
+    private static bool enabled;
+
+    internal static void Install()
+    {
+        var root = Environment.GetEnvironmentVariable("GGBH_MOD_ROOT");
+        enabled = !string.IsNullOrEmpty(root) && File.Exists(Path.Combine(root, "ModBridge", "evil-luck.on"));
+        if (enabled) GameApi.Log("evil luck fix armed");
+    }
+
+    // Runs after the code Mods are loaded, so their types and the config tables both exist.
+    internal static void AfterModsLoaded()
+    {
+        // Deliberately deferred: adding config rows and new Harmony patches right after the Mods
+        // initialise coincides with the intermittent SIGSEGV this loader shows. Do it the first
+        // time the player actually opens an NPC panel instead.
+        if (enabled && !applied) GameApi.Log("evil luck fix armed; applies on first NPC panel");
+    }
+
+    /// <summary>Called from the NPC panel hook, i.e. well after startup finished.</summary>
+    internal static void EnsureApplied()
+    {
+        if (!enabled || applied) return;
+        applied = true;
+        try
+        {
+            EnsureLuckRow();
+            HookFuck();
+            // External table merge needs ModExportData.Data; not wired yet.
+        }
+        catch (Exception e) { GameApi.Log("evil luck fix failed: " + e.GetType().Name + ": " + e.Message); }
+    }
+
+    private static void EnsureLuckRow()
+    {
+        var table = g.conf.roleCreateFeature;
+        if (table == null) { GameApi.Log("evil luck: RoleCreateFeature table missing"); return; }
+        // Inherit presentation fields (icon key, quality level, weight, duration …) from a luck row
+        // that actually exists here, otherwise the entry renders without icon or grade colour and
+        // is obviously a stub. 527000000 is the Mod's own "雏妓", -2040743491 is "极速生长".
+        var template = table.GetItem(527000000) ?? table.GetItem(-2040743491);
+        var created = 0;
+        foreach (var (id, name, tips) in Missing)
+        {
+            ConfBaseItem existing;
+            if (table.allConfDic.TryGetValue(id, out existing) && existing != null) continue;
+            var level = Array.FindIndex(Missing, m => m.Id == id) + 1;
+            ConfRoleCreateFeatureItem item;
+            if (template != null)
+                item = new ConfRoleCreateFeatureItem(id, template.type, template.group,
+                    id == -406173830 ? 3 : level, template.duration, template.refreshType, template.conceal,
+                    name, id == -406173830 ? "" : template.effect, tips, template.iconAndDesc,
+                    template.lockLuck, tips, template.weight, template.globalMax);
+            else
+                item = new ConfRoleCreateFeatureItem(id, 2, 0, level, "", 0, 0, name, "", tips, "", 0, tips, 100, 1);
+            table.AddItem(item);
+            created++;
+        }
+        GameApi.Log("evil luck: created " + created + " luck rows (template=" + (template?.name ?? "none") + ")");
+    }
+
+    private static void HookFuck()
+    {
+        var type = AccessTools.TypeByName("MOD_Tc85Yz.Birth");
+        var method = type == null ? null : AccessTools.Method(type, "Fuck");
+        if (method == null) { GameApi.Log("evil luck: Birth.Fuck not found"); return; }
+        new Harmony("GGBH.Bridge.EvilLuck").Patch(method, postfix: new HarmonyMethod(typeof(EvilLuckFix), nameof(AfterFuck)));
+        GameApi.Log("evil luck: hooked " + method.DeclaringType?.Name + "." + method.Name);
+    }
+
+    private static void AfterFuck(object[] __args)
+    {
+        try
+        {
+            if (__args == null || __args.Length < 2) return;
+            var target = __args[1] as WorldUnitBase;
+            if (target == null) return;
+            // Grant through the Mod's own helper so its bookkeeping stays consistent.
+            var helper = AccessTools.TypeByName("MOD_Tc85Yz.Extensions");
+            var add = helper?.GetMethod("AddLuck", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(WorldUnitBase), typeof(int) }, null);
+            if (add == null) { GameApi.Log("evil luck: Extensions.AddLuck missing"); return; }
+            add.Invoke(null, new object[] { target, -406173830 });
+            GameApi.Log("evil luck: granted 残花败柳(-406173830) to " + target.GetType().Name);
+        }
+        catch (Exception e) { GameApi.Log("evil luck: grant failed: " + e.GetType().Name + ": " + e.Message); }
+    }
+}

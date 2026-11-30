@@ -1,0 +1,42 @@
+[
+  {
+    "path": "Il2CppInterop.Common/XrefScans/XrefScannerLowLevel.cs",
+    "before_sha256": "d2169c0f4f3f27c9c7f6f819db285d92e6c3cf1ac00666d3518fbb063ebe6984",
+    "after_sha256": "9ace506b8843f8e7d4652bcb6076f1d98d2b25521e146c2353a30f77f4910449"
+  },
+  {
+    "path": "Il2CppInterop.Runtime/Injection/Hooks/Class_FromIl2CppType_Hook.cs",
+    "before_sha256": "bfd0d0d6750a935c12179e84d66098f37c2af618141e3ee74654ce0cdcb3d94f",
+    "after_sha256": "b73278a33010dad1061f4ff64be3850d492e585ab5fa2873bf7a5ee627612713"
+  },
+  {
+    "path": "Il2CppInterop.Runtime/Injection/Hooks/Class_FromName_Hook.cs",
+    "before_sha256": "d963b2ddedd312db140520c3fdcd53f567fc3f703f30098be58ee4028e5d8035",
+    "after_sha256": "73acfe5ddac8d3428522f195e862898a8afc096337067510fe383e6d2efa666a"
+  },
+  {
+    "path": "Il2CppInterop.Runtime/Injection/Hooks/Class_GetFieldDefaultValue_Hook.cs",
+    "before_sha256": "ba0f42a60f4226b769684264917ff1b3980996a037c6469ad585657215048a1f",
+    "after_sha256": "e823386c297e6175782c7c2f0603b185bb6cecaa52d7d38881b7d6cc269ab770"
+  },
+  {
+    "path": "Il2CppInterop.Runtime/Injection/Hooks/GarbageCollector_RunFinalizer_Patch.cs",
+    "before_sha256": "c507f78269532fcdc6539d6bfea70620bad98605da5ae1290157620651045f1b",
+    "after_sha256": "873a10a38a70a337e928e4da06992d7603ddd1cc61daa6d9675798fd509d16ef"
+  },
+  {
+    "path": "Il2CppInterop.Runtime/Injection/Hooks/GenericMethod_GetMethod_Hook.cs",
+    "before_sha256": "6c19630edc87be9b5972631837c39463103c4be4c0196d564746e13aa303e013",
+    "after_sha256": "b0730fef0d5c23b51703c130a4af4188f3846709ac4b7bedbd8ef1670356e1d1"
+  },
+  {
+    "path": "Il2CppInterop.Runtime/Injection/InjectorHelpers.cs",
+    "before_sha256": "66d88c6168755060e6d2baf5ff24f5a6a867b814496540c012c52b0991785dda",
+    "after_sha256": "e594f77d79da59ed4bc65d94e68c2713dc5f08d9d2ce1c1450cb1e8e7b2ad6b0"
+  },
+  {
+    "path": "Il2CppInterop.Runtime/Runtime/Il2CppObjectPool.cs",
+    "before_sha256": "7bc720c8164cc401e7060f174a314692882c1d36edbf898afff11c929117018b",
+    "after_sha256": "1003507b2b97992f9be919adfed040c287eee3660b80fe841bcd70316d210597"
+  }
+]

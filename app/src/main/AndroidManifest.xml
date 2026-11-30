@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+
+    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+
+    <queries>
+        <package android:name="com.guigugame.guigubahuang"/>
+        <package android:name="com.taptap"/>
+    </queries>
+
+    <application
+        android:name=".HostApplication"
+        android:label="GGBH ModLoader"
+        android:extractNativeLibs="true"
+        android:largeHeap="true"
+        android:allowBackup="false"
+        android:hardwareAccelerated="true">
+
+        <!-- 管理器：纯 Java UI，不动引擎 -->
+        <activity
+            android:name=".ManagerActivity"
+            android:exported="true"
+            android:process=":modmanager">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Mod 体检：只读静态分析，独立进程外的普通页面 -->
+        <activity
+            android:name=".InspectActivity"
+            android:exported="false"
+            android:process=":modmanager"/>
+
+        <!-- 游戏宿主：复用原游戏 dex/so/assets，跑 UnityPlayer -->
+        <activity
+            android:name=".HostActivity"
+            android:exported="false"
+            android:process=":game"
+            android:screenOrientation="landscape"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|fontScale">
+            <meta-data android:name="unityplayer.UnityActivity" android:value="true"/>
+        </activity>
+
+        <!-- ===== TapTap / TapSDK / billing 组件 =====
+             这些类的实现都在原游戏 APK 里（GameClassLoader 负责解析），
+             但必须在宿主清单里声明，否则 SDK 拉起时 ActivityNotFoundException。
+             authorities 用宿主自己的包名，避免与原游戏冲突。 -->
+        <activity
+            android:name="com.taptap.sdk.ui.TapTapActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="false"
+            android:process=":game"
+            android:launchMode="singleTask"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|fontScale"/>
+
+        <activity
+            android:name="com.taptap.sdk.TapLoginHelperActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="false"
+            android:process=":game"
+            android:launchMode="singleTask"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|fontScale"/>
+
+        <activity
+            android:name="com.android.billingclient.api.ProxyBillingActivity"
+            android:exported="false"
+            android:process=":game"/>
+
+        <activity
+            android:name="com.android.billingclient.api.ProxyBillingActivityV2"
+            android:exported="false"
+            android:process=":game"/>
+
+        <!-- TapSDK 用 ContentProvider 做 auto-init（在 Application.onCreate 之前） -->
+        <provider
+            android:name="com.tds.common.provider.CurrentConfigProvider"
+            android:authorities="com.ggbh.loader.tap_config.provider"
+            android:exported="false"
+            android:process=":game"/>
+
+        <provider
+            android:name="com.taptap.sdk.internal.user.CurrentUserProvider"
+            android:authorities="com.ggbh.loader.tap_user.provider"
+            android:exported="false"
+            android:process=":game"/>
+
+        <!-- TapSDK 各模块的 loader 开关 -->
+        <meta-data android:name="com.tapsdk.antiaddiction.loader" android:value="true"/>
+        <meta-data android:name="com.tapsdk.achievement.loader" android:value="true"/>
+        <meta-data android:name="com.tapsdk.tapconnect.loader" android:value="true"/>
+        <meta-data android:name="com.taptap.services.update.loader" android:value="true"/>
+
+    </application>
+</manifest>

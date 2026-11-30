@@ -1,0 +1,521 @@
+package com.ggbh.loader;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CompoundButton;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.ggbh.loader.analysis.ModOrderEngine;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * 纯 Java UI：不依赖 XML，也不依赖任何运行库 —— 这个进程永远不进引擎。
+ */
+public final class ManagerActivity extends Activity {
+    private static final String TAG = "GGBHLoader";
+    private static final int REQ_ZIP = 1001;
+
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private ModRepository repo;
+    private LinearLayout list;
+    private TextView status;
+    private volatile boolean busy;
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        repo = new ModRepository(this);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF0B0E13);
+        int pad = dp(16);
+        root.setPadding(pad, dp(28), pad, pad);
+
+        TextView title = new TextView(this);
+        title.setText("鬼谷八荒 · Mod 加载器（自建）");
+        title.setTextColor(0xFFEDEFF3);
+        title.setTextSize(19f);
+        title.setPadding(0, 0, 0, dp(6));
+        root.addView(title);
+
+        status = new TextView(this);
+        status.setTextColor(0xFF8FA2B8);
+        status.setTextSize(12f);
+        status.setPadding(0, 0, 0, dp(14));
+        root.addView(status);
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.addView(button("导入 zip", v -> pickZip()));
+        actions.addView(button("启动游戏", v -> launch()));
+        actions.addView(button("停止", v -> stopOwnGame()));
+        root.addView(actions);
+
+        LinearLayout actions2 = new LinearLayout(this);
+        actions2.setOrientation(LinearLayout.HORIZONTAL);
+        actions2.setPadding(0, dp(6), 0, 0);
+        actions2.addView(button("查看日志", v -> showLog()));
+        actions2.addView(button("复制日志", v -> copyLog()));
+        actions2.addView(button("自动排序", v -> autoOrder()));
+        root.addView(actions2);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(0, dp(14), 0, 0);
+        scroll.addView(list);
+        root.addView(scroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        setContentView(root);
+        refresh();
+    }
+
+    // ------------------------------------------------------------------- UI
+
+    private Button button(String text, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextSize(13f);
+        b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        lp.rightMargin = dp(8);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private void refresh() {
+        io.execute(() -> {
+            List<ModRepository.Entry> entries = repo.entries();
+            runOnUiThread(() -> {
+                list.removeAllViews();
+                status.setText(String.format("仓库 %d 项 · 引擎目录 %s · ABI %s",
+                        entries.size(),
+                        repo.gameRoot.getAbsolutePath(),
+                        Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "?"));
+
+                if (entries.isEmpty()) {
+                    TextView empty = new TextView(this);
+                    empty.setText("还没有 Mod。点「导入 zip」选择电脑端导出的 Mod 压缩包\n（包内需含 ModExportData.cache）");
+                    empty.setTextColor(0xFF667085);
+                    empty.setTextSize(13f);
+                    list.addView(empty);
+                    return;
+                }
+
+                for (ModRepository.Entry e : entries) {
+                    LinearLayout row = new LinearLayout(this);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    row.setGravity(Gravity.CENTER_VERTICAL);
+                    row.setPadding(0, dp(10), 0, dp(10));
+
+                    TextView name = new TextView(this);
+                    String seq = e.order == Integer.MAX_VALUE ? "–" : String.valueOf(e.order + 1);
+                    name.setText((e.pinned ? "📌 " : "") + seq + ". " + e.title
+                            + "\n" + pretty(e.bytes) + " · " + e.files + " 文件"
+                            + (e.hasCode ? " · 含 C# 代码" : "")
+                            + (e.hasBundles ? " · 含资源包" : "")
+                            + (e.standard ? "" : " · 非标准包"));
+                    name.setTextColor(0xFFD5DBE5);
+                    name.setTextSize(13f);
+                    row.addView(name, new LinearLayout.LayoutParams(0,
+                            LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+                    Switch sw = new Switch(this);
+                    sw.setChecked(e.enabled);
+                    sw.setOnCheckedChangeListener((CompoundButton b, boolean on) -> io.execute(() -> {
+                        try {
+                            repo.setEnabled(e, on);
+                            runOnUiThread(() -> status.setText(on ? "已启用：" + e.title : "已停用：" + e.title));
+                        } catch (Throwable t) { toast("写入失败：" + t.getMessage()); }
+                    }));
+                    row.addView(sw);
+
+                    // 换版本必须先能删旧条目，否则同名 Mod 只能靠手动清目录。
+                    Button del = new Button(this);
+                    del.setText("删除");
+                    del.setAllCaps(false);
+                    del.setTextSize(11f);
+                    del.setMinWidth(0);
+                    del.setMinimumWidth(0);
+                    del.setPadding(dp(8), 0, dp(8), 0);
+                    del.setOnClickListener(v -> confirmRemove(e));
+                    LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    dlp.leftMargin = dp(4);
+                    row.addView(del, dlp);
+
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setColor(0xFF141A22);
+                    bg.setCornerRadius(dp(10));
+                    row.setBackground(bg);
+                    row.setPadding(dp(12), dp(4), dp(12), dp(4));
+                    row.setOnClickListener(v -> showRowMenu(e));
+
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    lp.bottomMargin = dp(8);
+                    list.addView(row, lp);
+                }
+            });
+        });
+    }
+
+    // --------------------------------------------------------------- actions
+
+    /** 行菜单：体检、上移、下移、钉住。放对话框里，避免每行挤五个按钮。 */
+    private void showRowMenu(ModRepository.Entry e) {
+        final String pinLabel = e.pinned ? "取消钉住" : "钉住（自动排序不动它）";
+        final String[] items = {"体检（只读）", "上移", "下移", pinLabel};
+        new AlertDialog.Builder(this)
+                .setTitle(e.title)
+                .setItems(items, (d, which) -> {
+                    switch (which) {
+                        case 0: openInspect(e); break;
+                        case 1: move(e, -1); break;
+                        case 2: move(e, +1); break;
+                        default: togglePin(e); break;
+                    }
+                })
+                .setNegativeButton("关闭", null)
+                .show();
+    }
+
+    private void openInspect(ModRepository.Entry e) {
+        Intent i = new Intent(this, InspectActivity.class);
+        i.putExtra("id", e.id);
+        i.putExtra("title", e.title);
+        startActivity(i);
+    }
+
+    private void move(ModRepository.Entry e, int delta) {
+        if (busy) return;
+        busy = true;
+        io.execute(() -> {
+            try {
+                List<ModRepository.Entry> entries = repo.entries();
+                int i = -1;
+                for (int k = 0; k < entries.size(); k++) if (entries.get(k).id.equals(e.id)) { i = k; break; }
+                if (i < 0) return;
+                int j = i + delta;
+                if (j < 0 || j >= entries.size()) return;
+                ModRepository.Entry other = entries.get(j);
+                entries.set(i, other);
+                entries.set(j, e);
+                repo.applyOrder(entries);
+                runOnUiThread(() -> { refresh(); });
+            } catch (Throwable t) {
+                toast("移动失败：" + t.getMessage());
+            } finally {
+                busy = false;
+            }
+        });
+    }
+
+    private void togglePin(ModRepository.Entry e) {
+        io.execute(() -> {
+            try {
+                repo.setPinned(e, !e.pinned);
+                runOnUiThread(() -> {
+                    toast(e.pinned ? "已取消钉住" : "已钉住");
+                    refresh();
+                });
+            } catch (Throwable t) {
+                toast("写入失败：" + t.getMessage());
+            }
+        });
+    }
+
+    /**
+     * 自动排序：框架/核心补丁/数据表/资源分层，显式依赖做拓扑排序，钉住的条目不动。
+     * 结果写回每个条目的 order 字段。
+     */
+    private void autoOrder() {
+        if (busy) return;
+        busy = true;
+        status.setText("正在计算顺序…");
+        io.execute(() -> {
+            try {
+                List<ModRepository.Entry> entries = repo.entries();
+                List<ModOrderEngine.EntryRef> refs = new ArrayList<>();
+                java.util.Map<String, ModRepository.Entry> back = new java.util.HashMap<>();
+                for (ModRepository.Entry e : entries) {
+                    ModOrderEngine.EntryRef r = new ModOrderEngine.EntryRef();
+                    r.id = e.id;
+                    r.title = e.title;
+                    r.pinned = e.pinned;
+                    r.order = e.order == Integer.MAX_VALUE ? -1 : e.order;
+                    r.payload = e.payload != null ? e.payload : ModRepository.resolvePayload(e.dir);
+                    r.tag = e;
+                    refs.add(r);
+                    back.put(e.id, e);
+                }
+                ModOrderEngine.Plan plan = ModOrderEngine.plan(refs);
+                List<ModRepository.Entry> ordered = new ArrayList<>();
+                for (ModOrderEngine.EntryRef r : plan.ordered) {
+                    ModRepository.Entry e = back.get(r.id);
+                    if (e != null) ordered.add(e);
+                }
+                repo.applyOrder(ordered);
+                final String msg = plan.errors.isEmpty()
+                        ? "已重排 " + ordered.size() + " 项"
+                        : "已重排，但有冲突：" + plan.errors.get(0);
+                runOnUiThread(() -> {
+                    status.setText(msg);
+                    toast(msg);
+                    refresh();
+                });
+            } catch (Throwable t) {
+                Log.e(TAG, "auto order failed", t);
+                runOnUiThread(() -> status.setText("排序失败：" + t.getMessage()));
+            } finally {
+                busy = false;
+            }
+        });
+    }
+
+    private void pickZip() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                "application/zip", "application/x-zip-compressed", "application/octet-stream"});
+        startActivityForResult(i, REQ_ZIP);
+    }
+
+    /** 用压缩包在文件管理器里的显示名当标题，避免列表里出现 import-&lt;nanoTime&gt;。 */
+    private String displayName(Uri uri) {
+        try (android.database.Cursor c = getContentResolver().query(uri, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) {
+                    String name = c.getString(idx);
+                    if (name != null && !name.trim().isEmpty()) return stripZipSuffix(name.trim());
+                }
+            }
+        } catch (Throwable ignore) { }
+        String last = uri.getLastPathSegment();
+        return stripZipSuffix(last != null ? last : "mod");
+    }
+
+    private static String stripZipSuffix(String name) {
+        return name.toLowerCase(java.util.Locale.ROOT).endsWith(".zip")
+                ? name.substring(0, name.length() - 4) : name;
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_ZIP || res != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        if (busy) { toast("上一个任务还没结束"); return; }
+        busy = true;
+        status.setText("正在导入…");
+        io.execute(() -> {
+            try {
+                ModRepository.Entry imported = repo.importZip(this, uri, displayName(uri));
+                runOnUiThread(() -> status.setText("正在准备资源…"));
+                BundlePreparer.prepare(this, imported);
+                runOnUiThread(() -> { status.setText("导入完成"); refresh(); });
+            } catch (Throwable t) {
+                Log.e(TAG, "import failed", t);
+                toast("导入失败：" + t.getMessage());
+            } finally { busy = false; }
+        });
+    }
+
+    private void launch() {
+        if (Build.SUPPORTED_ABIS.length == 0 || !"arm64-v8a".equals(Build.SUPPORTED_ABIS[0])) {
+            toast("Mod 运行时需要 arm64-v8a 设备");
+            return;
+        }
+        if (busy) { toast("正在忙"); return; }
+        busy = true;
+        status.setText("正在预检引擎…");
+
+        // 预检在 :modmanager 里做，失败就直接显示原因，不用等 :game 崩
+        io.execute(() -> {
+            try {
+                SigCheck.verify(this);
+            } catch (Throwable t) {
+                Diag.d(this, "preflight failed", t);
+                busy = false;
+                runOnUiThread(() -> {
+                    status.setText("预检失败：" + t.getMessage());
+                    new AlertDialog.Builder(this)
+                            .setTitle("找不到可用的引擎")
+                            .setMessage(t.getMessage() + "\n\n" + describePackages())
+                            .setPositiveButton("知道了", null)
+                            .show();
+                });
+                return;
+            }
+
+            runOnUiThread(() -> status.setText("引擎: " + SigCheck.gamePkg + " " + SigCheck.gameVer
+                    + "\n证书: " + SigCheck.gameCert));
+
+            try {
+                Diag.d(this, "preflight ok pkg=" + SigCheck.gamePkg + " ver=" + SigCheck.gameVer
+                        + " cert=" + SigCheck.gameCert, null);
+                for (ModRepository.Entry e : repo.entries()) {
+                    if (e.enabled && e.hasBundles) {
+                        runOnUiThread(() -> status.setText("正在准备资源：" + e.title));
+                        BundlePreparer.prepare(this, e);
+                    }
+                }
+                repo.activate();
+                runOnUiThread(() -> {
+                    status.setText("已激活，启动引擎");
+                    busy = false;
+                    startActivity(new Intent(this, HostActivity.class));
+                });
+            } catch (Throwable t) {
+                Log.e(TAG, "activate failed", t);
+                toast("激活失败：" + t.getMessage());
+                busy = false;
+            }
+        });
+    }
+
+    /** 预检失败时把所有含 il2cpp 的候选包列出来，方便判断为什么没选中。 */
+    private String describePackages() {
+        StringBuilder sb = new StringBuilder("已安装的候选：\n");
+        boolean any = false;
+        for (android.content.pm.PackageInfo pi : getPackageManager().getInstalledPackages(0)) {
+            android.content.pm.ApplicationInfo ai = pi.applicationInfo;
+            if (ai == null || ai.nativeLibraryDir == null) continue;
+            if (!new File(ai.nativeLibraryDir, "libil2cpp.so").isFile()) continue;
+            String label;
+            try { label = String.valueOf(getPackageManager().getApplicationLabel(ai)); } catch (Throwable t) { label = "?"; }
+            sb.append("  ").append(pi.packageName).append("  ").append(pi.versionName)
+              .append("  ").append(label).append('\n');
+            any = true;
+        }
+        if (!any) sb.append("  (没有任何带 libil2cpp.so 的应用 —— 原版客户端可能没装)\n");
+        return sb.toString();
+    }
+
+    /** 删除前二次确认：仓库条目和已激活目录会一起清掉。 */
+    private void confirmRemove(ModRepository.Entry e) {
+        if (busy) { toast("正在忙"); return; }
+        String shortId = e.id.length() > 8 ? e.id.substring(0, 8) + "…" : e.id;
+        new AlertDialog.Builder(this)
+                .setTitle("删除 Mod")
+                .setMessage(e.title + "\n\n会移除仓库条目和已激活的 MB_" + shortId
+                        + " 目录，不可撤销。")
+                .setPositiveButton("删除", (d, w) -> io.execute(() -> {
+                    try {
+                        repo.remove(e);
+                        runOnUiThread(() -> { status.setText("已删除：" + e.title); refresh(); });
+                    } catch (Throwable t) {
+                        Log.e(TAG, "remove failed", t);
+                        toast("删除失败：" + t.getMessage());
+                    }
+                }))
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void showLog() {
+        status.setText("正在读取日志…");
+        io.execute(() -> {
+            String text = AppLog.dump(this, 600);
+            runOnUiThread(() -> {
+                status.setText("日志 " + text.length() + " 字符");
+                TextView tv = new TextView(this);
+                tv.setText(text);
+                tv.setTextSize(8.5f);
+                tv.setTextIsSelectable(true);
+                tv.setTypeface(Typeface.MONOSPACE);
+                tv.setPadding(dp(10), dp(10), dp(10), dp(10));
+
+                ScrollView sv = new ScrollView(this);
+                sv.addView(tv);
+
+                new AlertDialog.Builder(this)
+                        .setTitle("运行日志")
+                        .setView(sv)
+                        .setPositiveButton("复制", (d, w) -> {
+                            AppLog.copyToClipboard(this, text);
+                            toast("已复制到剪贴板");
+                        })
+                        .setNeutralButton("清空", (d, w) -> {
+                            File f = AppLog.currentFile();
+                            if (f != null) f.delete();
+                            toast("已删除本次日志文件");
+                        })
+                        .setNegativeButton("关闭", null)
+                        .show();
+            });
+        });
+    }
+
+    private void copyLog() {
+        io.execute(() -> {
+            String text = AppLog.dump(this, 600);
+            AppLog.copyToClipboard(this, text);
+            toast("日志已复制（" + text.length() + " 字符）");
+        });
+    }
+
+    private void stopOwnGame() {
+        io.execute(() -> {
+            File pidFile = new File(getFilesDir(), "modbridge/game.pid");
+            if (!pidFile.isFile()) { toast("没有正在运行的游戏进程"); return; }
+            try {
+                int pid = Integer.parseInt(RuntimeInstaller.readText(pidFile).trim());
+                String cmd = RuntimeInstaller.readText(new File("/proc/" + pid + "/cmdline")).trim();
+                if (!cmd.equals(getPackageName() + ":game")) { toast("进程记录已失效"); return; }
+                android.os.Process.killProcess(pid);
+                runOnUiThread(() -> status.setText("已停止引擎进程 " + pid));
+            } catch (Throwable t) {
+                toast("停止失败：" + t.getMessage());
+            }
+        });
+    }
+
+    private void showNotice() {
+        new AlertDialog.Builder(this)
+                .setTitle("说明")
+                .setMessage("本工具为自建实验版：只与原版客户端配合工作，不涉及账号与支付逻辑；"
+                        + "Mod 代码在游戏进程内以托管运行时加载，出问题请先停用全部 Mod 再定位。")
+                .setPositiveButton("知道了", null)
+                .show();
+    }
+
+    private void toast(String s) {
+        runOnUiThread(() -> Toast.makeText(this, s, Toast.LENGTH_SHORT).show());
+    }
+
+    private String pretty(long bytes) {
+        if (bytes >= 1 << 20) return String.format("%.1f MB", bytes / 1048576.0);
+        if (bytes >= 1 << 10) return String.format("%.1f KB", bytes / 1024.0);
+        return bytes + " B";
+    }
+
+    private int dp(float v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}

@@ -1,0 +1,2812 @@
+{
+  "Schema": "ggbh.bridgecompat.offline.v1",
+  "RuleVersion": "2026-11-15.1",
+  "Input": "/home/ubuntu/modloader/build-analysis/original-compat/narrow-rules/fatury-derived/Fatury.Interop15.dll",
+  "InputSha256": "313c910940230456555747364159bcd2d8052c9c1e445a9a8f4b86ccf34e0e12",
+  "InputUnchanged": true,
+  "OriginalMvid": "77c6c4b3-83a4-4634-961b-c430d9a0a144",
+  "Output": "/home/ubuntu/modloader/build-analysis/compat-implementation/derived/Fatury.BridgeCompat.dll",
+  "OutputSha256": "2e626f371186348fb232541b45b41ca1fc31d52893f7dae2951020347a993a7e",
+  "DerivedMvid": "f760aa03-87e3-4543-87d9-76cd60c83457",
+  "Helper": {
+    "Path": "/home/ubuntu/modloader/build-analysis/compat-implementation/helper/BridgeCompat.dll",
+    "Sha256": "16b947e43cd125d0845dabee197e946f58b316964cb496e0d41f6cc0c8912a7b",
+    "Identity": "BridgeCompat, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Mvid": "551024f5-07dd-4017-bc10-2795181dabae"
+  },
+  "Dependencies": [
+    {
+      "Identity": "Il2CppInterop.Runtime, Version=1.5.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "33fb9249-6db0-4150-aaa3-f2de20ed9cc7"
+    },
+    {
+      "Identity": "Il2CppInterop.Common, Version=1.5.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "1e8a8d90-8487-4eab-b1b0-daeb58e26817"
+    },
+    {
+      "Identity": "MonoMod.Patcher, Version=25.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "e2ed531f-7e49-4e94-a93c-d035119e9e72"
+    },
+    {
+      "Identity": "TapTap.Login.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "3a425aad-58a8-43ff-b1cd-6207c88479fd"
+    },
+    {
+      "Identity": "TapTap.License.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "a1995df5-d335-4bdf-b605-27b08920dfbe"
+    },
+    {
+      "Identity": "TapTap.AntiAddiction.Mobile.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "4f02d295-9ee7-4ccc-a5a6-32d7cd1f6578"
+    },
+    {
+      "Identity": "MonoMod.Iced, Version=1.17.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "e19e7379-8aee-4c5c-880c-b572e23d6021"
+    },
+    {
+      "Identity": "Il2Cppmscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "8f17cc3f-05de-46eb-b22a-358f14f4cc21"
+    },
+    {
+      "Identity": "UnityEngine.IMGUIModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "d5f398e2-57d2-4fa3-971d-b2a69c9d6b01"
+    },
+    {
+      "Identity": "Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed",
+      "Mvid": "7e62198b-eab2-4380-bbac-29171862d1d8"
+    },
+    {
+      "Identity": "Common, Version=2.3.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "5ee77008-1782-48f4-bcb0-ddb51f4d9072"
+    },
+    {
+      "Identity": "Il2CppSystem, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "65946619-f22a-488f-9746-a425e415eccc"
+    },
+    {
+      "Identity": "TapTap.Bootstrap.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "957a6dfe-9ee7-4ca9-89e5-6e22747f8920"
+    },
+    {
+      "Identity": "Microsoft.Extensions.DependencyInjection.Abstractions, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "Mvid": "4b47b422-bc4c-4615-bbde-be1df9b21b0d"
+    },
+    {
+      "Identity": "UnityEngine.PhysicsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "31f82340-3f65-44df-8bef-4200931f792e"
+    },
+    {
+      "Identity": "UnityEngine.UnityWebRequestAudioModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "0dacb00d-3957-4e5f-9c36-f7762d50fa78"
+    },
+    {
+      "Identity": "UnityEngine.SubsystemsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "b18eb301-4722-48a2-b5f5-58c16b8ad531"
+    },
+    {
+      "Identity": "Il2CppSystem.Xml.Linq, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "064b3ccb-8dc4-4901-9960-43edc9672193"
+    },
+    {
+      "Identity": "TapTap.AntiAddiction, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "5ce6e9d3-73c7-4cb6-9b20-36d7d9461d75"
+    },
+    {
+      "Identity": "TapTap.Connect.Mobile.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "db8828be-874d-44d1-97ca-557c80194e1c"
+    },
+    {
+      "Identity": "AssetRipper.VersionUtilities, Version=1.5.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "18a679db-faab-4a19-8bae-f0789ac05498"
+    },
+    {
+      "Identity": "UnityEngine, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "5dcf4dbc-2193-43d3-9cac-e0b1f4fabebd"
+    },
+    {
+      "Identity": "UnityEngine.UI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "3673b22f-7995-4aad-ab93-b4a698075732"
+    },
+    {
+      "Identity": "UnityEngine.SharedInternalsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "2cfc932a-d6f7-483b-a0bf-ef1c28d62d8a"
+    },
+    {
+      "Identity": "Unity.InternalAPIEngineBridge.001, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "1e23db96-1e89-400b-8dc0-66020b2f774a"
+    },
+    {
+      "Identity": "Microsoft.Extensions.Logging, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "Mvid": "483b7350-0f61-443f-a4a9-ec28edd15f7f"
+    },
+    {
+      "Identity": "Mono.Cecil.Rocks, Version=0.11.5.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e",
+      "Mvid": "22ba7d2e-d3af-4f65-8069-a088d8ae6e74"
+    },
+    {
+      "Identity": "UnityEngine.InputModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "96c8c3fc-deef-4319-be3e-21eea106991a"
+    },
+    {
+      "Identity": "GameConfPack3, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "926c11f8-5094-4b5a-9ccf-2e4e063c7629"
+    },
+    {
+      "Identity": "AsmResolver.PE, Version=6.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "27196c1d-aff1-46cf-ade3-122b2b572725"
+    },
+    {
+      "Identity": "Il2CppSystem.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "bcd4b0ba-ced3-406e-8fc6-7d76e9125d20"
+    },
+    {
+      "Identity": "UnityEngine.Il2CppImageConversionManager, Version=0.6.4.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "e189c8f2-e41a-4e04-bed8-3c0fa2663ca6"
+    },
+    {
+      "Identity": "MonoMod.Utils, Version=25.0.6.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "c694e11c-5dbb-4065-8876-0e4cb7718780"
+    },
+    {
+      "Identity": "UnityEngine.SpriteShapeModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "a9fd4bcb-18b7-4745-a05f-143e3c682710"
+    },
+    {
+      "Identity": "Il2CppMono.Security, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "869498ba-c203-4f5d-8aeb-b809e2b02eb1"
+    },
+    {
+      "Identity": "Microsoft.Diagnostics.Runtime, Version=3.1.10.12801, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "675159fc-2a24-4c1f-9efd-87433fe7fdd3"
+    },
+    {
+      "Identity": "UnityEngine.TerrainModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "e948bee4-76a4-4caf-a317-e0fa8b2965bb"
+    },
+    {
+      "Identity": "Microsoft.Extensions.Options, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "Mvid": "87daea5c-c5d0-47d4-a6bb-ff8954aa1c4a"
+    },
+    {
+      "Identity": "UnityEngine.UIElementsNativeModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "c843f8e1-41e0-4175-8978-75b38c4ae4c9"
+    },
+    {
+      "Identity": "Microsoft.Extensions.Configuration.Binder, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "Mvid": "5b476e36-d7ed-4011-8121-c30cde0aa9a7"
+    },
+    {
+      "Identity": "UnityEngine.JSONSerializeModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "67317362-af9f-4634-bb52-4d6957ba51e7"
+    },
+    {
+      "Identity": "TapTap.Connect.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "2db97078-6708-468d-b533-9918c269036a"
+    },
+    {
+      "Identity": "UnityEngine.GridModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "3233c00e-7730-491f-87f2-09b5b29cdb82"
+    },
+    {
+      "Identity": "Unity.TextMeshPro, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "0ad41cfc-e189-4c56-8e64-b4a0186b935f"
+    },
+    {
+      "Identity": "UnityEngine.TextRenderingModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "85d9154f-c936-494c-a1c9-d7d2ae5d3ff7"
+    },
+    {
+      "Identity": "UnityEngine.TextCoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "9560a27c-fc1d-4dd6-9d79-61fc3e4d9b4c"
+    },
+    {
+      "Identity": "Il2CppSystem.Runtime.Serialization, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "173d9ff5-ddf1-4ad9-a8c9-595767e566fb"
+    },
+    {
+      "Identity": "Unity.Collections.LowLevel.ILSupport, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "74eeb7bd-5910-4584-b68e-485eb059ad1b"
+    },
+    {
+      "Identity": "Il2CppSystem.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "f7a9ea9f-331b-4cf8-a535-53990353eab5"
+    },
+    {
+      "Identity": "Unity.Burst, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "0b18e34c-9f19-40a9-8752-edd6a4778c7c"
+    },
+    {
+      "Identity": "UnityEngine.UnityWebRequestModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "5900777d-ffa5-4d0f-90e6-cf7a14f97334"
+    },
+    {
+      "Identity": "TapTap.Update.Mobile.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "618d3c17-f266-438c-ab54-5b2b0e61447a"
+    },
+    {
+      "Identity": "LC.Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "9fd27ab2-c832-4136-bdbf-b01f543e99a8"
+    },
+    {
+      "Identity": "Disarm, Version=2022.1.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "3efb07a3-85da-4052-8b16-799255d34c3b"
+    },
+    {
+      "Identity": "TapTap.Moment.Mobile.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "3937f96e-89b5-40e9-8d4d-d94a3bf4abf9"
+    },
+    {
+      "Identity": "0Harmony, Version=2.3.3.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "4e48bbef-d2ef-4a97-98dc-d49d386fb264"
+    },
+    {
+      "Identity": "Microsoft.Diagnostics.NETCore.Client, Version=0.2.8.10101, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "e658e7fa-a028-41d6-ae5f-1ce4bf28fa0b"
+    },
+    {
+      "Identity": "Microsoft.Extensions.Logging.Abstractions, Version=6.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "Mvid": "0576b3bf-cbaa-4181-b422-b9b8c666ee18"
+    },
+    {
+      "Identity": "UnityEngine.XRModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "0e8be8b1-f73b-4587-88b3-240feaed91ee"
+    },
+    {
+      "Identity": "UnityEngine.UnityAnalyticsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "58bc1985-e1cf-4174-b52c-f84ec599842d"
+    },
+    {
+      "Identity": "WebSocketDotNet, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "10bcf6fa-aae2-4de3-aabe-23a1640e02d0"
+    },
+    {
+      "Identity": "Microsoft.Extensions.Configuration.Abstractions, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "Mvid": "c7cf6354-fdbd-4d4a-8e1f-5a0d0deb310c"
+    },
+    {
+      "Identity": "UnityEngine.AIModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "df950dab-d80c-472b-ab3d-f8b4f23237ba"
+    },
+    {
+      "Identity": "Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "4c178b23-7166-4f44-9782-7c89077f3582"
+    },
+    {
+      "Identity": "TapTap.Login.Mobile.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "f70cd0c7-9e9c-4bb6-9b91-08a49ba50c44"
+    },
+    {
+      "Identity": "TapTap.Achievement.Mobile.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "cc5d5f6d-3ed3-41db-baf8-bfe0f011bcf7"
+    },
+    {
+      "Identity": "Il2CppSystem.Data, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "75575fcb-5719-4a42-9032-cc7231f210ec"
+    },
+    {
+      "Identity": "TapTap.Common.Mobile.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "54e076f1-f31d-499f-9bde-f0069e34fa3d"
+    },
+    {
+      "Identity": "Mono.Cecil.Mdb, Version=0.11.5.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e",
+      "Mvid": "570fbcd1-afa1-435d-9c7a-6074f4de191d"
+    },
+    {
+      "Identity": "UnityEngine.AssetBundleModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "033ee531-57a7-4793-819f-1ee85686c4e2"
+    },
+    {
+      "Identity": "UnityEngine.Physics2DModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "5b217277-bf63-488a-a926-c4f4377c31be"
+    },
+    {
+      "Identity": "UnityEngine.Il2CppAssetBundleManager, Version=0.6.4.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "6c4819fa-2290-4087-8f61-9ff7bd985263"
+    },
+    {
+      "Identity": "Il2CppInterop.HarmonySupport, Version=1.4.6.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "11cac79e-7951-46d8-9979-e59115c1d079"
+    },
+    {
+      "Identity": "TapTap.Achievement, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "6832c069-2c07-4e60-9704-9546ef8a4fc2"
+    },
+    {
+      "Identity": "System.Security.Cryptography.ProtectedData, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "2b718f0c-abe5-436d-9241-bc7f1eb1c6d2"
+    },
+    {
+      "Identity": "System.Drawing.Common, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "1498077d-9902-4c52-be9b-ee6384214218"
+    },
+    {
+      "Identity": "Microsoft.Extensions.Configuration, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "Mvid": "c58a7bdd-3f5a-468a-a1ce-25bba6f36889"
+    },
+    {
+      "Identity": "Il2CppSystem.Configuration, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "80900fdd-1d60-4c5b-a5a2-8f4685d6f59d"
+    },
+    {
+      "Identity": "JNISharp, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "e2f13c81-92af-4177-9572-909dcfc18eef"
+    },
+    {
+      "Identity": "Assembly-CSharp-firstpass, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "3def532f-ac9d-4940-814a-3d32d1c3f429"
+    },
+    {
+      "Identity": "Storage, Version=2.3.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "51744ba5-4382-4840-a96b-955e2807fa8a"
+    },
+    {
+      "Identity": "UnityEngine.ImageConversionModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "80166dc7-ad77-4a62-8361-897dc1d0b985"
+    },
+    {
+      "Identity": "Unity.2D.Animation.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "793c9cde-4a02-4eeb-9472-f845d742029b"
+    },
+    {
+      "Identity": "UnityEngine.AndroidJNIModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "8ba6ef92-71d2-4604-96cc-3c94ccaa84db"
+    },
+    {
+      "Identity": "DOTween, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "5fc823c3-9c31-41dd-ba54-d09a160f7f78"
+    },
+    {
+      "Identity": "AssetsTools.NET, Version=3.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "4636dac8-ae69-4542-a841-f52d619eb025"
+    },
+    {
+      "Identity": "DesktopToolboxPlatform, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "60974dae-c381-49d6-9deb-a8dc8d950722"
+    },
+    {
+      "Identity": "UnityEngine.VRModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "0c28f7cf-21f5-40e5-98e5-967dd27b2c5d"
+    },
+    {
+      "Identity": "NativeModules, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "348ef28e-014c-423f-8887-aa68e9cbdab2"
+    },
+    {
+      "Identity": "UnityEngine.AnimationModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "eea78a39-c982-4905-ae34-23a61e26ecf5"
+    },
+    {
+      "Identity": "MonoMod.ILHelpers, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "4acf5cac-d522-4abd-bc76-1607692f721c"
+    },
+    {
+      "Identity": "UnityEngine.VFXModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "668bd082-a061-4158-a850-ae0c59ba1f13"
+    },
+    {
+      "Identity": "Unity.Collections, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "4c96c61c-d4be-4ec3-9812-7a52d74cf53b"
+    },
+    {
+      "Identity": "TapTap.Moment.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "a2e6db56-09a1-45fc-8ddf-9a96c9ddd6ae"
+    },
+    {
+      "Identity": "TapTap.Update.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "33c83703-fde9-42e5-ac79-5203624aa6be"
+    },
+    {
+      "Identity": "AsmResolver, Version=6.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "7909b9a1-3627-41f8-961f-8001530b5f18"
+    },
+    {
+      "Identity": "Unity.Burst.Unsafe, Version=4.0.5.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "466eb091-1e86-47af-9e91-6e411258d1c5"
+    },
+    {
+      "Identity": "System.Diagnostics.EventLog, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "91631af7-a5e4-43da-ad22-bea9e96e419c"
+    },
+    {
+      "Identity": "UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "7047700e-2ef8-43fe-9515-b795eb54f883"
+    },
+    {
+      "Identity": "Microsoft.Bcl.AsyncInterfaces, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "4e94c8bf-b602-4b37-ae25-625d149e77b3"
+    },
+    {
+      "Identity": "Realtime, Version=2.3.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "20e1db77-90ed-41fe-b7fc-94211b8f62de"
+    },
+    {
+      "Identity": "UnityEngine.TilemapModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "12239d17-3f60-438e-9120-c3a3ed6d5851"
+    },
+    {
+      "Identity": "Iced, Version=1.17.0.0, Culture=neutral, PublicKeyToken=5baba79f4264913b",
+      "Mvid": "656206f3-3bf2-4c1a-b3d5-1d5a23981ea0"
+    },
+    {
+      "Identity": "AsmResolver.PE.File, Version=6.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "6e0ae370-5a9d-43cd-9479-ac52f3a53db2"
+    },
+    {
+      "Identity": "DOTweenPro, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "4abae87a-a224-43b5-b756-f2fb7d917f43"
+    },
+    {
+      "Identity": "AsmResolver.DotNet, Version=6.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "d71c4f10-997d-49a7-863c-227ca13cbfde"
+    },
+    {
+      "Identity": "Storage.Unity, Version=2.3.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "cff80ddf-22f9-4a4f-89b4-36f676582b15"
+    },
+    {
+      "Identity": "UnityEngine.ParticleSystemModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "f70728ba-78a6-4b50-822f-f3f64ae5e023"
+    },
+    {
+      "Identity": "UnityEngine.AudioModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "3d16cc6d-4e53-49c0-9f8f-216b79e37dd5"
+    },
+    {
+      "Identity": "BundlePreparation, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "c2772164-6666-4055-8613-4cfcee8a479c"
+    },
+    {
+      "Identity": "UnityEngine.VideoModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "c28a506f-62e3-4df0-a69d-492764a5a9a4"
+    },
+    {
+      "Identity": "MonoMod.Backports, Version=1.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "c09c874e-dd89-41aa-91bb-565f54293f02"
+    },
+    {
+      "Identity": "TapTap.Common.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "9b3fe0b2-b3d9-4029-9a27-9808b2166328"
+    },
+    {
+      "Identity": "bHapticsLib, Version=1.0.6.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "b01d6ae0-ed1e-45a6-983a-06fc023cb7a5"
+    },
+    {
+      "Identity": "LC.Google.Protobuf, Version=3.12.4.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "17278f38-870f-4cd8-90d9-27f77abc7d2b"
+    },
+    {
+      "Identity": "DOTween46, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "625c9c4e-ed69-40b7-a730-28bd06b418d9"
+    },
+    {
+      "Identity": "UnityEngine.DirectorModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "296fd8f3-19b4-47f5-bef2-6159066c21da"
+    },
+    {
+      "Identity": "Microsoft.Win32.SystemEvents, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "4b87d59a-d5b4-45a0-94a8-21b6d3216702"
+    },
+    {
+      "Identity": "TapTap.License.Mobile.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "a496374d-f0c2-4e2a-963f-43fd307c892d"
+    },
+    {
+      "Identity": "Il2CppSystem.Numerics, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "12d79946-4a3b-4c3f-8f12-e375484d1a7d"
+    },
+    {
+      "Identity": "Mono.Cecil, Version=0.11.5.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e",
+      "Mvid": "6f6cad7a-4114-4167-8411-53769a3850ff"
+    },
+    {
+      "Identity": "MonoMod.Core, Version=1.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "1482c819-72bc-4d93-b3ee-7ed9e59b812c"
+    },
+    {
+      "Identity": "Unity.Mathematics, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "33c0776a-3cd9-4ec6-8186-585aed7ad517"
+    },
+    {
+      "Identity": "UnityEngine.InputLegacyModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "01352a02-5309-40eb-b71c-b00dc438279f"
+    },
+    {
+      "Identity": "BridgeRuntime, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "7881f752-2397-4bc9-b625-9eb613664922"
+    },
+    {
+      "Identity": "Tomlet, Version=5.3.1.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "6d905a2f-de52-4f67-b23f-bf8fb3b178a6"
+    },
+    {
+      "Identity": "UnityEngine.SpriteMaskModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "94710e8f-d734-498d-bb5d-45f600d15b85"
+    },
+    {
+      "Identity": "Mono.Cecil.Pdb, Version=0.11.5.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e",
+      "Mvid": "db8b9ead-dc2f-4c63-810f-ec705ccb89e7"
+    },
+    {
+      "Identity": "Microsoft.Extensions.Primitives, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "Mvid": "a452f82d-9072-4095-ba37-3e9cc265d5dd"
+    },
+    {
+      "Identity": "MelonLoader, Version=0.6.5.1, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "e4c8a7ef-43ae-4c4f-a68a-d5f460f7714a"
+    },
+    {
+      "Identity": "UnityEngine.UIModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "c336c98c-2a06-446b-a1c4-78c66413d301"
+    },
+    {
+      "Identity": "MonoMod.RuntimeDetour, Version=25.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "1763eb34-fd74-4ff7-9cb8-222b919de2a3"
+    },
+    {
+      "Identity": "IndexRange, Version=1.0.2.0, Culture=neutral, PublicKeyToken=35e6a3c4212514c6",
+      "Mvid": "cb0ff3cc-328e-407f-abe0-c46a8af9eb63"
+    },
+    {
+      "Identity": "DOTween43, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "2aa3a907-8e89-44c5-92de-b441c6e61f93"
+    },
+    {
+      "Identity": "Il2CppNewtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "4f180557-9175-4d46-897b-2db1c20c4b5a"
+    },
+    {
+      "Identity": "Il2CppSystem.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "1623638b-5112-4630-8959-37cbf5eb260b"
+    },
+    {
+      "Identity": "LiveQuery, Version=2.3.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "5f1b9f3a-09bb-4183-b277-19fbe42cf889"
+    },
+    {
+      "Identity": "System.Configuration.ConfigurationManager, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "2493a46e-b0ad-47bc-8eb1-83a88e01130d"
+    },
+    {
+      "Identity": "GameConfPack2, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "cdf4b1a0-47ad-4586-a945-516be29f3b74"
+    },
+    {
+      "Identity": "UnityEngine.UnityWebRequestTextureModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "f611520a-5195-4e0e-b96c-7435c927f0f3"
+    },
+    {
+      "Identity": "Fatury, Version=0.0.0.1, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "77c6c4b3-83a4-4634-961b-c430d9a0a144"
+    },
+    {
+      "Identity": "BridgeCompat, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "551024f5-07dd-4017-bc10-2795181dabae"
+    }
+  ],
+  "Changes": [
+    {
+      "Caller": "System.Void Fatury.UILoginPatch::SetDragonModel(System.String,UnityEngine.UI.RawImage,UnityEngine.Vector3,UnityEngine.Vector2)",
+      "CallerToken": "[Method:0x0058]",
+      "Offset": 18,
+      "Source": "!!0 ResMgr::Load\u003CUnityEngine.GameObject\u003E(System.String)",
+      "Target": "T GGBH.Compat.GameApi::Load\u003CUnityEngine.GameObject\u003E(ResMgr,System.String)",
+      "Pop": 2,
+      "Push": 1,
+      "Rule": "Load"
+    },
+    {
+      "Caller": "System.Void Fatury.UILoginPatch::SetDragonModel(System.String,UnityEngine.UI.RawImage,UnityEngine.Vector3,UnityEngine.Vector2)",
+      "CallerToken": "[Method:0x0058]",
+      "Offset": 30,
+      "Source": "System.Void ModelRenderTexture::.ctor(UnityEngine.GameObject,UnityEngine.UI.RawImage,UnityEngine.Vector2)",
+      "Target": "ModelRenderTexture GGBH.Compat.GameApi::CreateModelTexture(UnityEngine.GameObject,UnityEngine.UI.RawImage,UnityEngine.Vector2)",
+      "Pop": 3,
+      "Push": 1,
+      "Rule": "CreateModelTexture"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.CreateUI::NewCanvas(System.Int32)",
+      "CallerToken": "[Method:0x0061]",
+      "Offset": 57,
+      "Source": "System.Void UnityEngine.Canvas::set_renderMode(UnityEngine.RenderMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::CanvasSetRenderMode(UnityEngine.Canvas,UnityEngine.RenderMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "CanvasSetRenderMode"
+    },
+    {
+      "Caller": "System.Void Fatury.FaturyMain::InitCasinoData()",
+      "CallerToken": "[Method:0x00a7]",
+      "Offset": 44,
+      "Source": "System.String EGameType::OneOpenUIEnd(UIType/UITypeBase)",
+      "Target": "System.String GGBH.Compat.GameApi::OneOpenUIEnd(UIType/UITypeBase)",
+      "Pop": 1,
+      "Push": 1,
+      "Rule": "OneOpenUIEnd"
+    },
+    {
+      "Caller": "System.Void Fatury.FaturyMain::InitCasinoData()",
+      "CallerToken": "[Method:0x00a7]",
+      "Offset": 57,
+      "Source": "System.Void EventsMgr::On(System.String,Il2CppSystem.Action,System.Int32,System.Boolean)",
+      "Target": "System.Void GGBH.Compat.GameApi::EventsOn(EventsMgr,System.String,Il2CppSystem.Action,System.Int32,System.Boolean)",
+      "Pop": 5,
+      "Push": 0,
+      "Rule": "EventsOn"
+    },
+    {
+      "Caller": "System.Void Fatury.FaturyMain::InitCasinoData()",
+      "CallerToken": "[Method:0x00a7]",
+      "Offset": 67,
+      "Source": "System.String EGameType::get_SaveData()",
+      "Target": "System.String GGBH.Compat.GameApi::GetGameEventName(System.String)",
+      "Pop": 0,
+      "Push": 1,
+      "Rule": "EventGetter"
+    },
+    {
+      "Caller": "System.Void Fatury.FaturyMain::InitCasinoData()",
+      "CallerToken": "[Method:0x00a7]",
+      "Offset": 80,
+      "Source": "System.Void EventsMgr::On(System.String,Il2CppSystem.Action,System.Int32,System.Boolean)",
+      "Target": "System.Void GGBH.Compat.GameApi::EventsOn(EventsMgr,System.String,Il2CppSystem.Action,System.Int32,System.Boolean)",
+      "Pop": 5,
+      "Push": 0,
+      "Rule": "EventsOn"
+    },
+    {
+      "Caller": "System.Void Fatury.ModMain::Init()",
+      "CallerToken": "[Method:0x00b1]",
+      "Offset": 2995,
+      "Source": "TimerMgr g::get_timer()",
+      "Target": "TimerMgr GGBH.Compat.GameApi::GetTimer()",
+      "Pop": 0,
+      "Push": 1,
+      "Rule": "GetTimer"
+    },
+    {
+      "Caller": "System.Void Fatury.ModMain::Destroy()",
+      "CallerToken": "[Method:0x00b2]",
+      "Offset": 0,
+      "Source": "TimerMgr g::get_timer()",
+      "Target": "TimerMgr GGBH.Compat.GameApi::GetTimer()",
+      "Pop": 0,
+      "Push": 1,
+      "Rule": "GetTimer"
+    },
+    {
+      "Caller": "System.Void Fatury.ArtifactSpriteScript::Update()",
+      "CallerToken": "[Method:0x00e6]",
+      "Offset": 19,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::Play()",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 0,
+      "Rule": "VideoPlay"
+    },
+    {
+      "Caller": "System.Void Fatury.PortraitDynamicScript::Update()",
+      "CallerToken": "[Method:0x0104]",
+      "Offset": 180,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::Play()",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 0,
+      "Rule": "VideoPlay"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.ArtifactSpriteWorker::Rework(UnityEngine.GameObject)",
+      "CallerToken": "[Method:0x0119]",
+      "Offset": 2245,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_playOnAwake(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetPlayOnAwake(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetPlayOnAwake"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.ArtifactSpriteWorker::Rework(UnityEngine.GameObject)",
+      "CallerToken": "[Method:0x0119]",
+      "Offset": 2253,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_isLooping(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetIsLooping(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetIsLooping"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.ArtifactSpriteWorker::Rework(UnityEngine.GameObject)",
+      "CallerToken": "[Method:0x0119]",
+      "Offset": 2261,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_renderMode(UnityEngine.Video.VideoRenderMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetRenderMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoRenderMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetRenderMode"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.ArtifactSpriteWorker::Rework(UnityEngine.GameObject)",
+      "CallerToken": "[Method:0x0119]",
+      "Offset": 2290,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_targetTexture(UnityEngine.RenderTexture)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetTargetTexture(UnityEngine.Video.VideoPlayer,UnityEngine.RenderTexture)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetTargetTexture"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.ArtifactSpriteWorker::Rework(UnityEngine.GameObject)",
+      "CallerToken": "[Method:0x0119]",
+      "Offset": 2297,
+      "Source": "UnityEngine.RenderTexture UnityEngine.Video.VideoPlayer::get_targetTexture()",
+      "Target": "UnityEngine.RenderTexture GGBH.Compat.NativeApi::VideoGetTargetTexture(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 1,
+      "Rule": "VideoGetTargetTexture"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.ArtifactSpriteWorker::Rework(UnityEngine.GameObject)",
+      "CallerToken": "[Method:0x0119]",
+      "Offset": 2309,
+      "Source": "UnityEngine.RenderTexture UnityEngine.Video.VideoPlayer::get_targetTexture()",
+      "Target": "UnityEngine.RenderTexture GGBH.Compat.NativeApi::VideoGetTargetTexture(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 1,
+      "Rule": "VideoGetTargetTexture"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.ArtifactSpriteWorker::Rework(UnityEngine.GameObject)",
+      "CallerToken": "[Method:0x0119]",
+      "Offset": 2322,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_audioOutputMode(UnityEngine.Video.VideoAudioOutputMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetAudioOutputMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoAudioOutputMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetAudioOutputMode"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.ArtifactSpriteWorker::Rework(UnityEngine.GameObject)",
+      "CallerToken": "[Method:0x0119]",
+      "Offset": 2331,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_url(System.String)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetUrl(UnityEngine.Video.VideoPlayer,System.String)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetUrl"
+    },
+    {
+      "Caller": "UnityEngine.GameObject Fatury.ArtifactSpriteWorker::Rework(UnityEngine.GameObject)",
+      "CallerToken": "[Method:0x0119]",
+      "Offset": 2338,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::Play()",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 0,
+      "Rule": "VideoPlay"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideoWithoutAudio(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0127]",
+      "Offset": 243,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_playOnAwake(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetPlayOnAwake(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetPlayOnAwake"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideoWithoutAudio(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0127]",
+      "Offset": 250,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_isLooping(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetIsLooping(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetIsLooping"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideoWithoutAudio(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0127]",
+      "Offset": 257,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_renderMode(UnityEngine.Video.VideoRenderMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetRenderMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoRenderMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetRenderMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideoWithoutAudio(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0127]",
+      "Offset": 285,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_targetTexture(UnityEngine.RenderTexture)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetTargetTexture(UnityEngine.Video.VideoPlayer,UnityEngine.RenderTexture)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideoWithoutAudio(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0127]",
+      "Offset": 291,
+      "Source": "UnityEngine.RenderTexture UnityEngine.Video.VideoPlayer::get_targetTexture()",
+      "Target": "UnityEngine.RenderTexture GGBH.Compat.NativeApi::VideoGetTargetTexture(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 1,
+      "Rule": "VideoGetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideoWithoutAudio(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0127]",
+      "Offset": 303,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_audioOutputMode(UnityEngine.Video.VideoAudioOutputMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetAudioOutputMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoAudioOutputMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetAudioOutputMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideoWithoutAudio(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0127]",
+      "Offset": 320,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::SetDirectAudioVolume(System.UInt16,System.Single)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetDirectAudioVolume(UnityEngine.Video.VideoPlayer,System.UInt16,System.Single)",
+      "Pop": 3,
+      "Push": 0,
+      "Rule": "VideoSetDirectAudioVolume"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideoWithoutAudio(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0127]",
+      "Offset": 327,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_url(System.String)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetUrl(UnityEngine.Video.VideoPlayer,System.String)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetUrl"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideoWithoutAudio(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0127]",
+      "Offset": 343,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::Play()",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 0,
+      "Rule": "VideoPlay"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 250,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_playOnAwake(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetPlayOnAwake(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetPlayOnAwake"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 257,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_isLooping(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetIsLooping(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetIsLooping"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 264,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_renderMode(UnityEngine.Video.VideoRenderMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetRenderMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoRenderMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetRenderMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 292,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_targetTexture(UnityEngine.RenderTexture)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetTargetTexture(UnityEngine.Video.VideoPlayer,UnityEngine.RenderTexture)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 298,
+      "Source": "UnityEngine.RenderTexture UnityEngine.Video.VideoPlayer::get_targetTexture()",
+      "Target": "UnityEngine.RenderTexture GGBH.Compat.NativeApi::VideoGetTargetTexture(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 1,
+      "Rule": "VideoGetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 310,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_audioOutputMode(UnityEngine.Video.VideoAudioOutputMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetAudioOutputMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoAudioOutputMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetAudioOutputMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 327,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::SetDirectAudioVolume(System.UInt16,System.Single)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetDirectAudioVolume(UnityEngine.Video.VideoPlayer,System.UInt16,System.Single)",
+      "Pop": 3,
+      "Push": 0,
+      "Rule": "VideoSetDirectAudioVolume"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 334,
+      "Source": "System.Void UnityEngine.AudioSource::set_playOnAwake(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::AudioSourceSetPlayOnAwake(UnityEngine.AudioSource,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "AudioSourceSetPlayOnAwake"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 341,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_url(System.String)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetUrl(UnityEngine.Video.VideoPlayer,System.String)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetUrl"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0128]",
+      "Offset": 383,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::Play()",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 0,
+      "Rule": "VideoPlay"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,UnityEngine.GameObject,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0129]",
+      "Offset": 337,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_playOnAwake(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetPlayOnAwake(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetPlayOnAwake"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,UnityEngine.GameObject,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0129]",
+      "Offset": 345,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_isLooping(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetIsLooping(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetIsLooping"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,UnityEngine.GameObject,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0129]",
+      "Offset": 353,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_renderMode(UnityEngine.Video.VideoRenderMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetRenderMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoRenderMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetRenderMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,UnityEngine.GameObject,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0129]",
+      "Offset": 382,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_targetTexture(UnityEngine.RenderTexture)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetTargetTexture(UnityEngine.Video.VideoPlayer,UnityEngine.RenderTexture)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,UnityEngine.GameObject,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0129]",
+      "Offset": 389,
+      "Source": "UnityEngine.RenderTexture UnityEngine.Video.VideoPlayer::get_targetTexture()",
+      "Target": "UnityEngine.RenderTexture GGBH.Compat.NativeApi::VideoGetTargetTexture(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 1,
+      "Rule": "VideoGetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,UnityEngine.GameObject,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0129]",
+      "Offset": 402,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_audioOutputMode(UnityEngine.Video.VideoAudioOutputMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetAudioOutputMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoAudioOutputMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetAudioOutputMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,UnityEngine.GameObject,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0129]",
+      "Offset": 409,
+      "Source": "System.Void UnityEngine.AudioSource::set_playOnAwake(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::AudioSourceSetPlayOnAwake(UnityEngine.AudioSource,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "AudioSourceSetPlayOnAwake"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,UnityEngine.GameObject,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0129]",
+      "Offset": 417,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_url(System.String)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetUrl(UnityEngine.Video.VideoPlayer,System.String)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetUrl"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayVideo(System.String,UnityEngine.GameObject,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x0129]",
+      "Offset": 434,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::Play()",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 0,
+      "Rule": "VideoPlay"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012a]",
+      "Offset": 207,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_playOnAwake(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetPlayOnAwake(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetPlayOnAwake"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012a]",
+      "Offset": 214,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_isLooping(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetIsLooping(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetIsLooping"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012a]",
+      "Offset": 221,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_renderMode(UnityEngine.Video.VideoRenderMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetRenderMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoRenderMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetRenderMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012a]",
+      "Offset": 249,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_targetTexture(UnityEngine.RenderTexture)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetTargetTexture(UnityEngine.Video.VideoPlayer,UnityEngine.RenderTexture)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012a]",
+      "Offset": 255,
+      "Source": "UnityEngine.RenderTexture UnityEngine.Video.VideoPlayer::get_targetTexture()",
+      "Target": "UnityEngine.RenderTexture GGBH.Compat.NativeApi::VideoGetTargetTexture(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 1,
+      "Rule": "VideoGetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012a]",
+      "Offset": 267,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_audioOutputMode(UnityEngine.Video.VideoAudioOutputMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetAudioOutputMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoAudioOutputMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetAudioOutputMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012a]",
+      "Offset": 274,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_url(System.String)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetUrl(UnityEngine.Video.VideoPlayer,System.String)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetUrl"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012a]",
+      "Offset": 280,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::Play()",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 0,
+      "Rule": "VideoPlay"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012b]",
+      "Offset": 305,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_playOnAwake(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetPlayOnAwake(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetPlayOnAwake"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012b]",
+      "Offset": 313,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_isLooping(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetIsLooping(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetIsLooping"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012b]",
+      "Offset": 321,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_renderMode(UnityEngine.Video.VideoRenderMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetRenderMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoRenderMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetRenderMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012b]",
+      "Offset": 350,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_targetTexture(UnityEngine.RenderTexture)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetTargetTexture(UnityEngine.Video.VideoPlayer,UnityEngine.RenderTexture)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012b]",
+      "Offset": 357,
+      "Source": "UnityEngine.RenderTexture UnityEngine.Video.VideoPlayer::get_targetTexture()",
+      "Target": "UnityEngine.RenderTexture GGBH.Compat.NativeApi::VideoGetTargetTexture(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 1,
+      "Rule": "VideoGetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012b]",
+      "Offset": 370,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_audioOutputMode(UnityEngine.Video.VideoAudioOutputMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetAudioOutputMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoAudioOutputMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetAudioOutputMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012b]",
+      "Offset": 378,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_url(System.String)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetUrl(UnityEngine.Video.VideoPlayer,System.String)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetUrl"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012b]",
+      "Offset": 385,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::Play()",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 0,
+      "Rule": "VideoPlay"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayPortraitDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012c]",
+      "Offset": 176,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_playOnAwake(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetPlayOnAwake(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetPlayOnAwake"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayPortraitDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012c]",
+      "Offset": 183,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_isLooping(System.Boolean)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetIsLooping(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetIsLooping"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayPortraitDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012c]",
+      "Offset": 190,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_renderMode(UnityEngine.Video.VideoRenderMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetRenderMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoRenderMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetRenderMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayPortraitDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012c]",
+      "Offset": 218,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_targetTexture(UnityEngine.RenderTexture)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetTargetTexture(UnityEngine.Video.VideoPlayer,UnityEngine.RenderTexture)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayPortraitDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012c]",
+      "Offset": 224,
+      "Source": "UnityEngine.RenderTexture UnityEngine.Video.VideoPlayer::get_targetTexture()",
+      "Target": "UnityEngine.RenderTexture GGBH.Compat.NativeApi::VideoGetTargetTexture(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 1,
+      "Rule": "VideoGetTargetTexture"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayPortraitDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012c]",
+      "Offset": 236,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_audioOutputMode(UnityEngine.Video.VideoAudioOutputMode)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetAudioOutputMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoAudioOutputMode)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetAudioOutputMode"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayPortraitDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012c]",
+      "Offset": 243,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::set_url(System.String)",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoSetUrl(UnityEngine.Video.VideoPlayer,System.String)",
+      "Pop": 2,
+      "Push": 0,
+      "Rule": "VideoSetUrl"
+    },
+    {
+      "Caller": "System.Void Fatury.VideoWorker::PlayPortraitDynamic(System.String,System.String,System.String,Fatury.Vector2,Fatury.Vector2)",
+      "CallerToken": "[Method:0x012c]",
+      "Offset": 249,
+      "Source": "System.Void UnityEngine.Video.VideoPlayer::Play()",
+      "Target": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Pop": 1,
+      "Push": 0,
+      "Rule": "VideoPlay"
+    }
+  ],
+  "MemberChecks": [
+    {
+      "Assembly": "YamlDotNet",
+      "Member": "System.Void YamlDotNet.Serialization.DeserializerBuilder::.ctor()",
+      "Status": "MISSING_ASSEMBLY",
+      "Candidates": []
+    },
+    {
+      "Assembly": "YamlDotNet",
+      "Member": "YamlDotNet.Serialization.INamingConvention YamlDotNet.Serialization.NamingConventions.UnderscoredNamingConvention::Instance",
+      "Status": "MISSING_ASSEMBLY",
+      "Candidates": []
+    },
+    {
+      "Assembly": "YamlDotNet",
+      "Member": "!0 YamlDotNet.Serialization.BuilderSkeleton\u00601\u003CYamlDotNet.Serialization.DeserializerBuilder\u003E::WithNamingConvention(YamlDotNet.Serialization.INamingConvention)",
+      "Status": "MISSING_ASSEMBLY",
+      "Candidates": []
+    },
+    {
+      "Assembly": "YamlDotNet",
+      "Member": "YamlDotNet.Serialization.IDeserializer YamlDotNet.Serialization.DeserializerBuilder::Build()",
+      "Status": "MISSING_ASSEMBLY",
+      "Candidates": []
+    },
+    {
+      "Assembly": "YamlDotNet",
+      "Member": "!!0 YamlDotNet.Serialization.IDeserializer::Deserialize(System.String)",
+      "Status": "MISSING_ASSEMBLY",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonLogger::Warning(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "YamlDotNet",
+      "Member": "System.Void YamlDotNet.Serialization.YamlMemberAttribute::.ctor()",
+      "Status": "MISSING_ASSEMBLY",
+      "Candidates": []
+    },
+    {
+      "Assembly": "YamlDotNet",
+      "Member": "System.Void YamlDotNet.Serialization.Deserializer::.ctor()",
+      "Status": "MISSING_ASSEMBLY",
+      "Candidates": []
+    },
+    {
+      "Assembly": "YamlDotNet",
+      "Member": "!!0 YamlDotNet.Serialization.Deserializer::Deserialize(System.String)",
+      "Status": "MISSING_ASSEMBLY",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Rect::.ctor(UnityEngine.Vector2,UnityEngine.Vector2)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.MonoBehaviour::.ctor(System.IntPtr)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.GameObject UnityEngine.GameObject::Find(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Object::Destroy(UnityEngine.Object)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "UnityEngine.Sprite SpriteTool::GetSprite(System.String,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Transform UnityEngine.GameObject::get_transform()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Transform UnityEngine.Component::get_transform()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Transform UnityEngine.Transform::Find(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Transform::SetParent(UnityEngine.Transform,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "!!0 UnityEngine.GameObject::GetComponent()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Vector2::.ctor(System.Single,System.Single)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.RectTransform::set_anchorMin(UnityEngine.Vector2)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.RectTransform::set_anchorMax(UnityEngine.Vector2)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.RectTransform::set_anchoredPosition(UnityEngine.Vector2)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Object::set_name(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "!!0 UnityEngine.GameObject::AddComponent()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "UnityEngine.UI.Button/ButtonClickedEvent UnityEngine.UI.Button::get_onClick()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Events.UnityAction UnityEngine.Events.UnityAction::op_Implicit(System.Action)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Events.UnityEvent::AddListener(UnityEngine.Events.UnityAction)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Vector2 UnityEngine.RectTransform::get_sizeDelta()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.Text::set_alignment(UnityEngine.TextAnchor)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Color UnityEngine.Color::get_black()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.Graphic::set_color(UnityEngine.Color)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "0Harmony",
+      "Member": "System.Void HarmonyLib.HarmonyPostfix::.ctor()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.GameObject UnityEngine.Component::get_gameObject()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.GameObject::SetActive(System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.RectTransform::set_sizeDelta(UnityEngine.Vector2)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Color::.ctor(System.Single,System.Single,System.Single,System.Single)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "!!0 UnityEngine.Object::Instantiate(!!0)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Transform::set_localScale(UnityEngine.Vector3)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.Graphic::set_raycastTarget(System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "ResMgr g::get_res()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "!!0 GGBH.Compat.GameApi::Load(ResMgr,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "ModelRenderTexture GGBH.Compat.GameApi::CreateModelTexture(UnityEngine.GameObject,UnityEngine.UI.RawImage,UnityEngine.Vector2)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "UnityEngine.GameObject ModelRenderTexture::get_gameObject()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "0Harmony",
+      "Member": "System.Void HarmonyLib.HarmonyPatch::.ctor(System.Type,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.GameObject UnityEngine.GameObject::get_gameObject()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Texture2D::.ctor(System.Int32,System.Int32,UnityEngine.TextureFormat,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray\u00601\u003C!0\u003E Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray\u00601\u003CSystem.Byte\u003E::op_Implicit(!0[])",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.ImageConversionModule",
+      "Member": "System.Boolean UnityEngine.ImageConversion::LoadImage(UnityEngine.Texture2D,Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray\u00601\u003CSystem.Byte\u003E)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Sprite UnityEngine.Sprite::Create(UnityEngine.Texture2D,UnityEngine.Rect,UnityEngine.Vector2,System.Single,System.UInt32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "ModMgr g::get_mod()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.String ModMgr::GetModPathRoot(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.GameObject::.ctor(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.GameObject::set_layer(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::CanvasSetRenderMode(UnityEngine.Canvas,UnityEngine.RenderMode)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UIModule",
+      "Member": "System.Void UnityEngine.Canvas::set_sortingOrder(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.CanvasScaler::set_uiScaleMode(UnityEngine.UI.CanvasScaler/ScaleMode)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003C!!0\u003E UnityEngine.Object::FindObjectsOfType()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.CanvasScaler::set_referenceResolution(UnityEngine.Vector2)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.Image::set_sprite(UnityEngine.Sprite)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.Image::SetNativeSize()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Boolean UnityEngine.Vector2::op_Equality(UnityEngine.Vector2,UnityEngine.Vector2)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.Text::set_text(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.Text::set_fontSize(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "!!0 UnityEngine.Resources::Load(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "!!0 UnityEngine.Component::GetComponent()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "UnityEngine.Font UnityEngine.UI.Text::get_font()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.Text::set_font(UnityEngine.Font)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003C!!0\u003E UnityEngine.GameObject::GetComponents()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "!0[] Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003CUnityEngine.Component\u003E::op_Implicit(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003C!0\u003E)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.GameObject::.ctor()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Object::DontDestroyOnLoad(UnityEngine.Object)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonLogger::Msg(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "!!0 UnityEngine.Object::Instantiate(!!0,UnityEngine.Transform)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003C!!0\u003E UnityEngine.GameObject::GetComponentsInChildren()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.Collections.Generic.IEnumerator\u00601\u003C!0\u003E Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003CUnityEngine.SpriteRenderer\u003E::GetEnumerator()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.SpriteRenderer::set_sprite(UnityEngine.Sprite)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Int32 UnityEngine.U2D.SpriteAtlas::get_spriteCount()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.Void Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray\u00601\u003CUnityEngine.Sprite\u003E::.ctor(System.Int64)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Int32 UnityEngine.U2D.SpriteAtlas::GetSprites(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray\u00601\u003CUnityEngine.Sprite\u003E)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "!0 Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003CUnityEngine.Sprite\u003E::get_Item(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Texture2D UnityEngine.Sprite::get_texture()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonLogger::Error(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "UnityEngine.AudioClip ModTool::LoadWavInFile(System.String,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Transform::SetParent(UnityEngine.Transform)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.AudioModule",
+      "Member": "System.Void UnityEngine.AudioSource::set_clip(UnityEngine.AudioClip)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonLogger::Error(System.Object)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonMod::.ctor()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonMod::OnSceneWasLoaded(System.Int32,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "EventsMgr g::get_events()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "UIType/UITypeBase UIType::get_MapMain()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.String GGBH.Compat.GameApi::OneOpenUIEnd(UIType/UITypeBase)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2Cppmscorlib",
+      "Member": "Il2CppSystem.Action Il2CppSystem.Action::op_Implicit(System.Action)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.GameApi::EventsOn(EventsMgr,System.String,Il2CppSystem.Action,System.Int32,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.String GGBH.Compat.GameApi::GetGameEventName(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonDebug::Msg(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "DataMgr g::get_data()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "DataObject/Object DataMgr::get_obj()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Boolean DataObjectData::ContainsKey(System.String,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.String DataObjectData::GetString(System.String,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Newtonsoft.Json",
+      "Member": "!!0 Newtonsoft.Json.JsonConvert::DeserializeObject(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Newtonsoft.Json",
+      "Member": "System.String Newtonsoft.Json.JsonConvert::SerializeObject(System.Object)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataObjectData::SetString(System.String,System.String,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.String MelonLoader.MelonUtils::get_GameDirectory()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.Void Il2CppInterop.Runtime.Injection.ClassInjector::RegisterTypeInIl2Cpp()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "ModMgr/ModLoadData ModMgr::GetLoadOrderData()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "Il2CppSystem.Collections.Generic.List\u00601\u003CModMgr/ModLoadData/Item\u003E ModMgr/ModLoadData::get_mods()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2Cppmscorlib",
+      "Member": "Il2CppSystem.Collections.Generic.List\u00601/Enumerator\u003C!0\u003E Il2CppSystem.Collections.Generic.List\u00601\u003CModMgr/ModLoadData/Item\u003E::GetEnumerator()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2Cppmscorlib",
+      "Member": "!0 Il2CppSystem.Collections.Generic.List\u00601/Enumerator\u003CModMgr/ModLoadData/Item\u003E::get_Current()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Boolean ModMgr/ModLoadData/Item::get_isLoad()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.String ModMgr/ModLoadData/Item::get_modFolderName()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "!!0 UnityEngine.Component::GetComponentInChildren()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2Cppmscorlib",
+      "Member": "System.Boolean Il2CppSystem.Collections.Generic.List\u00601/Enumerator\u003CModMgr/ModLoadData/Item\u003E::MoveNext()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "0Harmony",
+      "Member": "System.Void HarmonyLib.Harmony::.ctor(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "0Harmony",
+      "Member": "System.Void HarmonyLib.Harmony::PatchAll(System.Reflection.Assembly)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "TimerMgr GGBH.Compat.GameApi::GetTimer()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "TimerCoroutine TimerMgr::Frame(Il2CppSystem.Action,System.Int32,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void TimerMgr::Stop(TimerCoroutine)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2Cppmscorlib",
+      "Member": "Il2CppSystem.Action\u00601\u003C!0\u003E Il2CppSystem.Action\u00601\u003CUnityEngine.Object\u003E::op_Implicit(System.Action\u00601\u003C!0\u003E)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void ResMgr::LoadAsync(System.String,Il2CppSystem.Action\u00601\u003CUnityEngine.Object\u003E)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2Cppmscorlib",
+      "Member": "System.Void Il2CppSystem.Action\u00601\u003CUnityEngine.Object\u003E::Invoke(!0)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "0Harmony",
+      "Member": "System.Void HarmonyLib.HarmonyPatch::.ctor(System.Type,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "!!0 Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase::Cast()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "0Harmony",
+      "Member": "System.Void HarmonyLib.HarmonyPatch::.ctor()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "!!0 Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase::TryCast()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2Cppmscorlib",
+      "Member": "System.String Il2CppSystem.Reflection.MemberInfo::get_Name()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.Collections.Generic.IEnumerator\u00601\u003C!0\u003E Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003CUnityEngine.Transform\u003E::GetEnumerator()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.String UnityEngine.Object::get_name()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.AudioModule",
+      "Member": "UnityEngine.AudioClip UnityEngine.AudioSource::get_clip()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "0Harmony",
+      "Member": "System.Void HarmonyLib.HarmonyPatch::.ctor(System.Type,System.String,System.Type[])",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::VideoPlay(UnityEngine.Video.VideoPlayer)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "!!0 UnityEngine.GameObject::GetComponentInChildren()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Int32 UnityEngine.Time::get_frameCount()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Events.UnityAction::Invoke()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Vector3 UnityEngine.Transform::get_localPosition()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Single UnityEngine.Vector3::y",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Single UnityEngine.Time::get_time()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Single UnityEngine.Mathf::Cos(System.Single)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Single UnityEngine.Mathf::Sin(System.Single)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Transform UnityEngine.Transform::get_parent()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Vector3 UnityEngine.Transform::get_position()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Single UnityEngine.Vector3::x",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Single UnityEngine.Vector3::z",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.InputLegacyModule",
+      "Member": "System.Boolean UnityEngine.Input::GetMouseButtonUp(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003C!!0\u003E UnityEngine.Component::GetComponentsInChildren()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "UnityEngine.Sprite UnityEngine.SpriteRenderer::get_sprite()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::VideoSetPlayOnAwake(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::VideoSetIsLooping(UnityEngine.Video.VideoPlayer,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::VideoSetRenderMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoRenderMode)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.RenderTexture::.ctor(System.Int32,System.Int32,System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::VideoSetTargetTexture(UnityEngine.Video.VideoPlayer,UnityEngine.RenderTexture)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "UnityEngine.RenderTexture GGBH.Compat.NativeApi::VideoGetTargetTexture(UnityEngine.Video.VideoPlayer)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.RenderTexture::Release()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.UI",
+      "Member": "System.Void UnityEngine.UI.RawImage::set_texture(UnityEngine.Texture)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::VideoSetAudioOutputMode(UnityEngine.Video.VideoPlayer,UnityEngine.Video.VideoAudioOutputMode)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::VideoSetUrl(UnityEngine.Video.VideoPlayer,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "SoundsMgr g::get_sounds()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Single SoundsMgr::get_volumeVocal()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::VideoSetDirectAudioVolume(UnityEngine.Video.VideoPlayer,System.UInt16,System.Single)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "BridgeCompat",
+      "Member": "System.Void GGBH.Compat.NativeApi::AudioSourceSetPlayOnAwake(UnityEngine.AudioSource,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.AudioModule",
+      "Member": "System.Single UnityEngine.AudioSource::get_volume()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Application::Quit()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "!0[] Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003CSystem.String\u003E::op_Implicit(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003C!0\u003E)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonLogger::Log(System.String)",
+      "Status": "MISSING_MEMBER_OR_SIGNATURE",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.Int32 Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003CSystem.String\u003E::get_Count()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "!0 Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003CSystem.String\u003E::get_Item(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Int32 UnityEngine.Random::Range(System.Int32,System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "0Harmony",
+      "Member": "System.Void HarmonyLib.HarmonyPrefix::.ctor()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "DramaFunctionData DramaFunction::get_data()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "WorldUnitBase DramaFunctionData::get_unitLeft()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "WorldUnitBase DramaFunctionData::get_unitRight()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "WorldUnitBase DramaFunctionData::get_unitA()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "WorldMgr g::get_world()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "WorldUnitBase WorldMgr::get_playerUnit()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void WorldInitNPCTool::SetRelationUnit(WorldUnitBase,WorldUnitBase,UnitRelationType,System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DramaFunctionData::set_unitLeft(WorldUnitBase)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DramaFunctionData::set_unitRight(WorldUnitBase)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DramaFunctionData::set_unitA(WorldUnitBase)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void UnitActionLuckAdd::.ctor(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void BattleSkillValueData::.ctor(WorldUnitBase)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void UnitActionLuckAdd::set_skillValueData(BattleSkillValueData)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Int32 WorldUnitBase::CreateAction(UnitActionBase,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void UnitActionLuckDel::.ctor(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "WorldUnitData WorldUnitBase::get_data()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "DataUnit/UnitInfoData WorldUnitData::get_unitData()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "DataUnit/PropertyData DataUnit/UnitInfoData::get_propertyData()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_age(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Int32 DataUnit/PropertyData::get_age()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Int32 DataUnit/PropertyData::get_life()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_life(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "UnityEngine.Vector2Int DataUnit/UnitInfoData::GetPoint()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void UnitActionMoveNPC::.ctor(UnityEngine.Vector2Int)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.Vector2Int::.ctor(System.Int32,System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "UnitSexType DataUnit/PropertyData::get_sex()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_sex(UnitSexType)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_inTrait(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_outTrait1(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_outTrait2(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Int32 DataUnit/PropertyData::get_inTrait()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Int32 DataUnit/PropertyData::get_outTrait1()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Int32 DataUnit/PropertyData::get_outTrait2()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStringArray DataUnit/PropertyData::get_name()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.String DataUnit/PropertyData::GetName()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.Void Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStringArray::.ctor(System.String[])",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_name(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStringArray)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.Void Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase\u00601\u003CSystem.String\u003E::set_Item(System.Int32,!0)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "ConfMgr g::get_conf()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "ConfRoleDress ConfMgr::get_roleDress()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "ConfRoleDress/DressData ConfRoleDress::RandomDress(System.Int32,System.Boolean,System.Int32,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "PortraitModelData ConfRoleDress/DressData::get_modelData()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Int32 ConfRoleDress::GetBeautyValue(PortraitModelData)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_modelData(PortraitModelData)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "BattleModelHumanData ConfRoleDress/DressData::get_battleModelData()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_battleModelData(BattleModelHumanData)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void DataUnit/PropertyData::set_beauty(System.Int32)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void WorldUnitBase::Die()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonInfoAttribute::.ctor(System.Type,System.String,System.String,System.String,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonColorAttribute::.ctor()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "MelonLoader",
+      "Member": "System.Void MelonLoader.MelonGameAttribute::.ctor(System.String,System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    }
+  ],
+  "MemberGapCount": 9,
+  "HelperMemberChecks": [
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "!!0 ResMgr::Load(System.String,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "UnityEngine.Object ResMgr::Load(System.String,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void ModelRenderTexture::.ctor(UnityEngine.GameObject,UnityEngine.UI.RawImage,UnityEngine.Vector2,System.Boolean,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void ModelRenderTexture::.ctor(UnityEngine.GameObject,System.Int32,System.Int32,UnityEngine.Vector2,UnityEngine.Transform,System.Boolean,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "ITimerMgr g::get_timer()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "!!0 Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase::Cast()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "ITimerMgr SceneBase::get_timer()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.String EGameType::get_E()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.String EBattleType::get_E()",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.UInt64 EGameType::OneOpenUIEnd(UIType/UITypeBase)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.UInt64 EventsMgr::EventStrToUlong(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void EventsMgr::On(System.UInt64,Il2CppSystem.Action,System.Int32,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void EventsMgr::On(System.UInt64,Il2CppSystem.Action\u00601\u003CETypeData\u003E,System.Int32,System.Boolean)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Boolean EventsMgr::Off(System.UInt64,Il2CppSystem.Action)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Boolean EventsMgr::Off(System.UInt64,Il2CppSystem.Action\u00601\u003CETypeData\u003E)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Boolean EventsMgr::Off(System.UInt64)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Assembly-CSharp",
+      "Member": "System.Void EventsMgr::Emit(System.UInt64,ETypeData)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.IntPtr Il2CppInterop.Runtime.IL2CPP::Il2CppObjectBaseToPtrNotNull(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.IntPtr Il2CppInterop.Runtime.IL2CPP::Il2CppObjectBaseToPtr(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "UnityEngine.CoreModule",
+      "Member": "System.Void UnityEngine.RenderTexture::.ctor(System.IntPtr)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.IntPtr Il2CppInterop.Runtime.IL2CPP::ManagedStringToIl2Cpp(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    },
+    {
+      "Assembly": "Il2CppInterop.Runtime",
+      "Member": "System.IntPtr Il2CppInterop.Runtime.IL2CPP::il2cpp_resolve_icall(System.String)",
+      "Status": "MATCH",
+      "Candidates": []
+    }
+  ],
+  "HelperMemberGapCount": 0,
+  "StructuralErrors": [],
+  "ExecutedTarget": false,
+  "Limit": "Cecil metadata verification only; native icall/runtime/Harmony/device behavior remains to be tested"
+}

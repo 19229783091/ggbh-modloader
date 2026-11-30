@@ -1,0 +1,265 @@
+--- a/Il2CppInterop.Common/XrefScans/XrefScannerLowLevel.cs
++++ b/Il2CppInterop.Common/XrefScans/XrefScannerLowLevel.cs
+@@ -1,11 +1,22 @@
+ using Iced.Intel;
++using System.Runtime.InteropServices;
+ 
+ namespace Il2CppInterop.Common.XrefScans;
+ 
+ public static class XrefScannerLowLevel
+ {
++    /// <summary>Enumerates direct AArch64 B/BL targets or the original Iced x86 flow.
++    /// The ARM64 path intentionally resolves only PC-relative direct branches; register
++    /// indirect BR/BLR targets require runtime register state and are skipped.
++    /// </summary>
+     public static IEnumerable<IntPtr> JumpTargets(IntPtr codeStart, bool ignoreRetn = false)
++        => JumpTargets(codeStart, ignoreRetn, 250);
++
++    public static IEnumerable<IntPtr> JumpTargets(IntPtr codeStart, bool ignoreRetn, int instructions)
+     {
++        if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
++            return JumpTargetsArm64(codeStart, ignoreRetn, instructions);
++
+         return JumpTargetsImpl(XrefScanner.DecoderForAddress(codeStart), ignoreRetn);
+     }
+ 
+@@ -79,6 +90,41 @@
+         }
+     }
+ 
++    // Instruction-order enumeration matches the original ARM64 IL: do not follow
++    // B into its destination and do not stop at B. First()/Last() are chosen by
++    // each Runtime locator, while RET and the instruction budget bound this scan.
++    private static IEnumerable<IntPtr> JumpTargetsArm64(IntPtr codeStart, bool ignoreRetn, int instructions)
++    {
++        if (codeStart == IntPtr.Zero) throw new NullReferenceException(nameof(codeStart));
++        if (instructions < 0 || instructions > int.MaxValue / 4)
++            throw new ArgumentOutOfRangeException(nameof(instructions));
++
++        for (var index = 0; index < instructions; index++)
++        {
++            var address = codeStart + index * 4;
++            uint word = unchecked((uint)Marshal.ReadInt32(address));
++            if (IsRet(word) && !ignoreRetn) yield break;
++            if (TryDecodeBranch(word, address, out var target, out _))
++                yield return target;
++        }
++    }
++
++    private static bool TryDecodeBranch(uint word, IntPtr address, out IntPtr target, out bool unconditional)
++    {
++        target = IntPtr.Zero;
++        unconditional = false;
++        var op = word & 0x7C000000u;
++        if (op != 0x14000000u) return false; // B or BL; conditional forms are excluded.
++
++        var imm26 = (int)(word & 0x03FFFFFFu);
++        if ((imm26 & 0x02000000) != 0) imm26 |= unchecked((int)0xFC000000);
++        target = address + (imm26 << 2);
++        unconditional = (word & 0x80000000u) == 0; // B (BL has bit31 set).
++        return true;
++    }
++
++    private static bool IsRet(uint word) => (word & 0xFFFFFC1Fu) == 0xD65F0000u;
++
+     private static ulong ExtractTargetAddress(in Instruction instruction)
+     {
+         switch (instruction.Op0Kind)
+--- a/Il2CppInterop.Runtime/Injection/Hooks/Class_FromIl2CppType_Hook.cs
++++ b/Il2CppInterop.Runtime/Injection/Hooks/Class_FromIl2CppType_Hook.cs
+@@ -41,7 +41,9 @@
+             var classFromTypeAPI = InjectorHelpers.GetIl2CppExport(nameof(IL2CPP.il2cpp_class_from_il2cpp_type));
+             Logger.Instance.LogTrace("il2cpp_class_from_il2cpp_type: 0x{ClassFromTypeApiAddress}", classFromTypeAPI.ToInt64().ToString("X2"));
+ 
+-            return XrefScannerLowLevel.JumpTargets(classFromTypeAPI).Single();
++            return RuntimeInformation.ProcessArchitecture == Architecture.Arm64
++                ? XrefScannerLowLevel.JumpTargets(classFromTypeAPI).First()
++                : XrefScannerLowLevel.JumpTargets(classFromTypeAPI).Single();
+         }
+     }
+ }
+--- a/Il2CppInterop.Runtime/Injection/Hooks/Class_FromName_Hook.cs
++++ b/Il2CppInterop.Runtime/Injection/Hooks/Class_FromName_Hook.cs
+@@ -36,6 +36,12 @@
+             var classFromNameAPI = InjectorHelpers.GetIl2CppExport(nameof(IL2CPP.il2cpp_class_from_name));
+             Logger.Instance.LogTrace("il2cpp_class_from_name: 0x{ClassFromNameApiAddress}", classFromNameAPI.ToInt64().ToString("X2"));
+ 
++            if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
++            {
++                var first = XrefScannerLowLevel.JumpTargets(classFromNameAPI).First();
++                var second = XrefScannerLowLevel.JumpTargets(first, false, 1).SingleOrDefault();
++                return second == IntPtr.Zero ? first : second;
++            }
+             return XrefScannerLowLevel.JumpTargets(classFromNameAPI).Single();
+         }
+     }
+--- a/Il2CppInterop.Runtime/Injection/Hooks/Class_GetFieldDefaultValue_Hook.cs
++++ b/Il2CppInterop.Runtime/Injection/Hooks/Class_GetFieldDefaultValue_Hook.cs
+@@ -86,11 +86,15 @@
+                 var monoFieldGetValueInternalThunk = InjectorHelpers.GetIl2CppMethodPointer(monoFieldType.GetMethod(nameof(Il2CppSystem.Reflection.MonoField.GetValueInternal)));
+                 Logger.Instance.LogTrace("Il2CppSystem.Reflection.MonoField::thunk_GetValueInternal: 0x{MonoFieldGetValueInternalThunkAddress}", monoFieldGetValueInternalThunk.ToInt64().ToString("X2"));
+ 
+-                var monoFieldGetValueInternal = XrefScannerLowLevel.JumpTargets(monoFieldGetValueInternalThunk).Single();
++                var monoFieldGetValueInternal = (RuntimeInformation.ProcessArchitecture == Architecture.Arm64
++                    ? XrefScannerLowLevel.JumpTargets(monoFieldGetValueInternalThunk).First()
++                    : XrefScannerLowLevel.JumpTargets(monoFieldGetValueInternalThunk).Single());
+                 Logger.Instance.LogTrace("Il2CppSystem.Reflection.MonoField::GetValueInternal: 0x{MonoFieldGetValueInternalAddress}", monoFieldGetValueInternal.ToInt64().ToString("X2"));
+ 
+                 // Field::GetValueObject could be inlined with Field::GetValueObjectForThread
+-                var fieldGetValueObject = XrefScannerLowLevel.JumpTargets(monoFieldGetValueInternal).Single();
++                var fieldGetValueObject = (RuntimeInformation.ProcessArchitecture == Architecture.Arm64
++                    ? XrefScannerLowLevel.JumpTargets(monoFieldGetValueInternal).First()
++                    : XrefScannerLowLevel.JumpTargets(monoFieldGetValueInternal).Single());
+                 Logger.Instance.LogTrace("Field::GetValueObject: 0x{FieldGetValueObjectAddress}", fieldGetValueObject.ToInt64().ToString("X2"));
+ 
+                 var fieldGetValueObjectForThread = XrefScannerLowLevel.JumpTargets(fieldGetValueObject).Last();
+@@ -103,7 +107,9 @@
+                 var getStaticFieldValueAPI = InjectorHelpers.GetIl2CppExport(nameof(IL2CPP.il2cpp_field_static_get_value));
+                 Logger.Instance.LogTrace("il2cpp_field_static_get_value: 0x{GetStaticFieldValueApiAddress}", getStaticFieldValueAPI.ToInt64().ToString("X2"));
+ 
+-                var getStaticFieldValue = XrefScannerLowLevel.JumpTargets(getStaticFieldValueAPI).Single();
++                var getStaticFieldValue = (RuntimeInformation.ProcessArchitecture == Architecture.Arm64
++                    ? XrefScannerLowLevel.JumpTargets(getStaticFieldValueAPI).First()
++                    : XrefScannerLowLevel.JumpTargets(getStaticFieldValueAPI).Single());
+                 Logger.Instance.LogTrace("Field::StaticGetValue: 0x{GetStaticFieldValueAddress}", getStaticFieldValue.ToInt64().ToString("X2"));
+ 
+                 var getStaticFieldValueInternal = XrefScannerLowLevel.JumpTargets(getStaticFieldValue).Last();
+@@ -120,6 +126,9 @@
+ 
+         public override IntPtr FindTargetMethod()
+         {
++            if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
++                return FindClassGetFieldDefaultValueXref();
++
+             // NOTE: In some cases this pointer will be MetadataCache::GetFieldDefaultValueForField due to Field::GetDefaultFieldValue being
+             // inlined but we'll treat it the same even though it doesn't receive the type parameter the RDX register
+             // doesn't get cleared so we still get the same parameters
+--- a/Il2CppInterop.Runtime/Injection/Hooks/GarbageCollector_RunFinalizer_Patch.cs
++++ b/Il2CppInterop.Runtime/Injection/Hooks/GarbageCollector_RunFinalizer_Patch.cs
+@@ -62,6 +62,12 @@
+ 
+     public override IntPtr FindTargetMethod()
+     {
++        if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
++        {
++            // No ARM64 finalizer ABI/location has been adapted. Cache was already
++            // disabled by Il2CppObjectPool's initializer before any wrapper access.
++            return IntPtr.Zero;
++        }
+         return s_signatures
+             .Select(s => MemoryUtils.FindSignatureInModule(InjectorHelpers.Il2CppModule, s))
+             .FirstOrDefault(p => p != 0);
+--- a/Il2CppInterop.Runtime/Injection/Hooks/GenericMethod_GetMethod_Hook.cs
++++ b/Il2CppInterop.Runtime/Injection/Hooks/GenericMethod_GetMethod_Hook.cs
+@@ -53,6 +53,16 @@
+ 
+         public override IntPtr FindTargetMethod()
+         {
++            if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
++            {
++                try { return FindArm64Target(true); }
++                catch when (UnityVersionHandler.HasShimForGetMethod)
++                {
++                    Logger.Instance.LogTrace("ARM64 GenericMethod retry ignoring shim");
++                    return FindArm64Target(false);
++                }
++            }
++
+             // On Unity 2021.2+, the 3 parameter shim can be inlined and optimized by the compiler
+             // which moves the method we're looking for
+             var genericMethodGetMethod = s_Signatures
+@@ -101,5 +111,24 @@
+ 
+             return genericMethodGetMethod;
+         }
++        // Reconstructed from runtime-hooks.il AA7/AA8; sequence and selection
++        // are explicit so no x86 prologue signature or guessed Single() is used.
++        private IntPtr FindArm64Target(bool considerShim)
++        {
++            var api = InjectorHelpers.GetIl2CppExport(nameof(IL2CPP.il2cpp_object_get_virtual_method));
++            var getVirtualMethod = XrefScannerLowLevel.JumpTargets(api).First();
++            var targets = XrefScannerLowLevel.JumpTargets(getVirtualMethod).ToArray();
++            Logger.Instance.LogTrace("ARM64 Object::GetVirtualMethod: 0x{Address}; direct targets={Count}", getVirtualMethod.ToString("X2"), targets.Length);
++            if (targets.Length == 0)
++                return XrefScannerLowLevel.JumpTargets(getVirtualMethod, true).Last();
++            if (!UnityVersionHandler.HasShimForGetMethod || !considerShim)
++                return targets.Last();
++
++            var shim = targets.Last();
++            var shimTargets = XrefScannerLowLevel.JumpTargets(shim).ToArray();
++            if (Il2CppInteropRuntime.Instance.UnityVersion.Major == 2020 && shimTargets.Length == 1)
++                shimTargets = XrefScannerLowLevel.JumpTargets(shim, true).ToArray();
++            return shimTargets.Take(2).Last();
++        }
+     }
+ }
+--- a/Il2CppInterop.Runtime/Injection/InjectorHelpers.cs
++++ b/Il2CppInterop.Runtime/Injection/InjectorHelpers.cs
+@@ -27,7 +27,7 @@
+         internal static Assembly Il2CppMscorlib = typeof(Il2CppSystem.Type).Assembly;
+         internal static INativeAssemblyStruct InjectedAssembly;
+         internal static INativeImageStruct InjectedImage;
+-        internal static ProcessModule Il2CppModule = Process.GetCurrentProcess()
++        internal static ProcessModule Il2CppModule => Process.GetCurrentProcess()
+             .Modules.OfType<ProcessModule>()
+             .Single((x) => x.ModuleName is "GameAssembly.dll" or "GameAssembly.so" or "UserAssembly.dll" or "libil2cpp.so");
+ 
+@@ -73,7 +73,13 @@
+         {
+             if (InjectedAssembly == null) CreateInjectedAssembly();
+             GenericMethodGetMethodHook.ApplyHook();
+-            GetTypeInfoFromTypeDefinitionIndexHook.ApplyHook();
++            // MetadataCache::GetTypeInfoFromTypeDefinitionIndex remains an explicit
++            // compatibility stub. ARM64 does not activate this hook until its ABI
++            // and metadata layout are separately implemented.
++            if (RuntimeInformation.ProcessArchitecture != Architecture.Arm64)
++                GetTypeInfoFromTypeDefinitionIndexHook.ApplyHook();
++            else
++                Logger.Instance.LogTrace("ARM64 metadata index hook disabled (not adapted)");
+             GetFieldDefaultValueHook.ApplyHook();
+             ClassInit ??= FindClassInit();
+             FromIl2CppTypeHook.ApplyHook();
+@@ -106,7 +112,7 @@
+         {
+             if (!TryGetIl2CppExport(name, out var address))
+             {
+-                throw new NotSupportedException($"Couldn't find {name} in {Il2CppModule.ModuleName}'s exports");
++                throw new NotSupportedException($"Couldn't find {name} in libil2cpp exports");
+             }
+ 
+             return address;
+@@ -184,6 +190,14 @@
+                 Logger.Instance.LogTrace("GameAssembly.dll: 0x{Il2CppModuleAddress}", Il2CppModule.BaseAddress.ToInt64().ToString("X2"));
+                 throw new NotSupportedException("Failed to use signature for Class::Init and a substitute cannot be found, please create an issue and report your unity version & game");
+             }
++            if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
++            {
++                // Never scan an ARM64 module using the desktop x86 signatures.
++                var substitute = GetIl2CppExport(nameof(IL2CPP.il2cpp_class_has_references));
++                Logger.Instance.LogTrace("ARM64 Class::Init substitute il2cpp_class_has_references: 0x{Address}", substitute.ToString("X2"));
++                return Marshal.GetDelegateForFunctionPointer<d_ClassInit>(substitute);
++            }
++
+             nint pClassInit = s_ClassInitSignatures
+                 .Select(s => MemoryUtils.FindSignatureInModule(Il2CppModule, s))
+                 .FirstOrDefault(p => p != 0);
+--- a/Il2CppInterop.Runtime/Runtime/Il2CppObjectPool.cs
++++ b/Il2CppInterop.Runtime/Runtime/Il2CppObjectPool.cs
+@@ -1,6 +1,7 @@
+ ﻿using System;
+ using System.Collections.Concurrent;
+ using System.Runtime.CompilerServices;
++using System.Runtime.InteropServices;
+ using Il2CppInterop.Runtime.InteropTypes;
+ using Object = Il2CppSystem.Object;
+ 
+@@ -8,7 +9,8 @@
+ 
+ public static class Il2CppObjectPool
+ {
+-    internal static bool DisableCaching { get; set; }
++    // ARM64 has no adapted RunFinalizer hook; disable weak wrapper caching before first wrapper.
++    internal static bool DisableCaching { get; set; } = RuntimeInformation.ProcessArchitecture == Architecture.Arm64;
+ 
+     private static readonly ConcurrentDictionary<IntPtr, WeakReference<Il2CppObjectBase>> s_cache = new();
+ 

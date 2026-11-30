@@ -1,0 +1,25 @@
+{
+  global:
+    JNI_OnLoad;
+    Java_com_ggbh_loader_NativeBridge_*;
+    ggbh_mod_hook;
+    ggbh_mod_unhook;
+    ggbh_il2cpp_attach;
+    ggbh_read_mod_path;
+    ggbh_dump_methods;
+    ggbh_find_method;
+    ggbh_hook_method;
+    ggbh_set_mod_root;
+    ggbh_load_all_mods;
+    ggbh_loaded_mod_count;
+    ggbh_install_init_hook;
+    ggbh_install_path_hook;
+    ggbh_hook_load_all;
+    ggbh_hook_mod_init;
+    ggbh_start_mod_support;
+    ggbh_conf_init;
+    ggbh_register_engine_callback;
+    ggbh_loaded_mod_count_cached;
+    ggbh_engine_ready;
+  local: *;
+};

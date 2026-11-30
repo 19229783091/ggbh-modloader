@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><AssemblyName>BridgeCompat</AssemblyName>
+    <RootNamespace>GGBH.Compat</RootNamespace><ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><DebugType>none</DebugType>
+    <InteropDirectory Condition="'$(InteropDirectory)' == ''">../../build/interop</InteropDirectory>
+    <RuntimeDirectory Condition="'$(RuntimeDirectory)' == ''">../../third_party/interop-android</RuntimeDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" Version="0.11.5" />
+    <PackageReference Include="Lib.Harmony" Version="2.3.3" />
+    <Compile Include="../../tools/compat-rewrite/RewriteRules.cs" Link="RewriteRules.cs" />
+    <Compile Include="../../tools/compat-rewrite/Metadata.cs" Link="Metadata.cs" />
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(RuntimeDirectory)/Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>$(RuntimeDirectory)/Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(InteropDirectory)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppNewtonsoft.Json"><HintPath>$(InteropDirectory)/Il2CppNewtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2Cppmscorlib"><HintPath>$(InteropDirectory)/Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(InteropDirectory)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(InteropDirectory)/UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(InteropDirectory)/UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(InteropDirectory)/UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(InteropDirectory)/UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VideoModule"><HintPath>$(InteropDirectory)/UnityEngine.VideoModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
