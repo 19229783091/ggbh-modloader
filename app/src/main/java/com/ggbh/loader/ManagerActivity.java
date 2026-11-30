@@ -6,9 +6,11 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -23,6 +25,10 @@ import android.widget.Toast;
 import com.ggbh.loader.analysis.ModOrderEngine;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -34,6 +40,8 @@ import java.util.concurrent.Executors;
 public final class ManagerActivity extends Activity {
     private static final String TAG = "GGBHLoader";
     private static final int REQ_ZIP = 1001;
+    private static final int REQ_TREE = 1002;
+    private static final String MIME_DIR = DocumentsContract.Document.MIME_TYPE_DIR;
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private ModRepository repo;
@@ -67,6 +75,7 @@ public final class ManagerActivity extends Activity {
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.addView(button("导入 zip", v -> pickZip()));
+        actions.addView(button("导入文件夹", v -> pickFolder()));
         actions.addView(button("启动游戏", v -> launch()));
         actions.addView(button("停止", v -> stopOwnGame()));
         root.addView(actions);
@@ -119,7 +128,7 @@ public final class ManagerActivity extends Activity {
 
                 if (entries.isEmpty()) {
                     TextView empty = new TextView(this);
-                    empty.setText("还没有 Mod。点「导入 zip」选择电脑端导出的 Mod 压缩包\n（包内需含 ModExportData.cache）");
+                    empty.setText("还没有 Mod。点「导入 zip」选电脑端导出的压缩包，\n或用「导入文件夹」直接选手机上的 Mod 目录。");
                     empty.setTextColor(0xFF667085);
                     empty.setTextSize(13f);
                     list.addView(empty);
@@ -297,6 +306,12 @@ public final class ManagerActivity extends Activity {
         });
     }
 
+    private void pickFolder() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivityForResult(i, REQ_TREE);
+    }
+
     private void pickZip() {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -328,8 +343,10 @@ public final class ManagerActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req != REQ_ZIP || res != RESULT_OK || data == null || data.getData() == null) return;
+        if (res != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
+        if (req == REQ_TREE) { importTree(uri); return; }
+        if (req != REQ_ZIP) return;
         if (busy) { toast("上一个任务还没结束"); return; }
         busy = true;
         status.setText("正在导入…");
@@ -344,6 +361,98 @@ public final class ManagerActivity extends Activity {
                 toast("导入失败：" + t.getMessage());
             } finally { busy = false; }
         });
+    }
+
+
+    // ----------------------------------------------------- 从目录导入
+
+    /** 把 SAF 选中的目录整棵拷进私有缓存，再走与 zip 相同的导入流程。 */
+    private void importTree(Uri tree) {
+        if (busy) { toast("上一个任务还没结束"); return; }
+        busy = true;
+        status.setText("正在从文件夹导入…");
+        io.execute(() -> {
+            File tmp = new File(getCacheDir(), "import-tree-" + System.nanoTime());
+            try {
+                RuntimeInstaller.mkdirs(tmp);
+                String name = treeName(tree);
+                int n = copyDir(tree, DocumentsContract.getTreeDocumentId(tree), tmp, 0);
+                if (n == 0) throw new IOException("文件夹里没有文件");
+                ModRepository.Entry e = repo.importFrom(tmp, name);
+                BundlePreparer.prepare(this, e);
+                runOnUiThread(() -> {
+                    status.setText(e.standard
+                            ? "导入完成（" + n + " 个文件）"
+                            : "已导入（非标准包：缺少 ModExportData.cache，游戏不会加载它）");
+                    refresh();
+                });
+                if (!e.standard) toast("非标准包已收下，但不能激活");
+            } catch (Throwable t) {
+                Log.e(TAG, "folder import failed", t);
+                toast("导入失败：" + t.getMessage());
+            } finally {
+                RuntimeInstaller.deleteTree(tmp, tmp.getParentFile());
+                busy = false;
+            }
+        });
+    }
+
+    private String treeName(Uri tree) {
+        try (Cursor c = getContentResolver().query(tree, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int i = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (i >= 0) {
+                    String s = c.getString(i);
+                    if (s != null && !s.trim().isEmpty()) return s.trim();
+                }
+            }
+        } catch (Throwable ignore) { }
+        String id = DocumentsContract.getTreeDocumentId(tree);
+        int p = id.indexOf(':');
+        return p >= 0 ? id.substring(p + 1) : id;
+    }
+
+    private int copyDir(Uri tree, String docId, File dst, int depth) throws IOException {
+        if (depth > 12) return 0;
+        int count = 0;
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
+        String[] cols = {
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE};
+        try (Cursor c = getContentResolver().query(children, cols, null, null, null)) {
+            if (c == null) return 0;
+            while (c.moveToNext()) {
+                String id = c.getString(0);
+                String name = safeName(c.getString(1));
+                String mime = c.getString(2);
+                Uri child = DocumentsContract.buildDocumentUriUsingTree(tree, id);
+                if (MIME_DIR.equals(mime)) {
+                    File sub = new File(dst, name);
+                    RuntimeInstaller.mkdirs(sub);
+                    count += copyDir(tree, id, sub, depth + 1);
+                } else {
+                    File f = new File(dst, name);
+                    RuntimeInstaller.mkdirs(f.getParentFile());
+                    try (InputStream in = getContentResolver().openInputStream(child);
+                         OutputStream out = new FileOutputStream(f)) {
+                        if (in == null) throw new IOException("无法读取 " + name);
+                        byte[] buf = new byte[64 * 1024];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static String safeName(String raw) {
+        if (raw == null) return "item";
+        String s = raw.replace('/', '_').replace('\\', '_').trim();
+        if (s.isEmpty() || s.equals(".") || s.equals("..")) return "item";
+        return s;
     }
 
     private void launch() {
