@@ -1,0 +1,55 @@
+# ---- 构建产物 ----
+build/
+*/build/
+.gradle/
+*.iml
+.idea/
+local.properties
+captures/
+.cxx/
+
+# ---- 编译中间件 ----
+bin/
+obj/
+*/bin/
+*/obj/
+
+# ---- 不可再分发的游戏/运行时载荷 ----
+# runtime.zip 内含游戏代理 Assembly-CSharp.dll 与运行时二进制，禁止入库
+app/src/main/assets/modbridge/runtime.zip
+app/src/main/assets/modbridge/runtime.payload
+app/src/main/jniLibs/
+*.so
+*.dll
+*.pdb
+*.db
+
+# ---- 签名与密钥（绝不入库）----
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env
+.env.*
+
+# ---- 第三方源码（用 tools/00-fetch-deps.sh 拉取）----
+app/src/main/cpp/third_party/and64inlinehook/
+app/src/main/cpp/third_party/dobby/
+
+# ---- 本地产物与日志 ----
+*.apk
+*.aab
+*.idsig
+*.log
+compat-cache/
+prepared-bundles/
+
+# ---- 系统垃圾 ----
+.DS_Store
+Thumbs.db
+
+# ---- 内部取证与构建快照（不公开）----
+evidence/
+tools/compat-rewrite/source.tar
+tools/compat-rewrite/source.tar.gz
