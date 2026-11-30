@@ -601,11 +601,12 @@ public final class ManagerActivity extends Activity {
                     text = "资源冲突 " + conflicts + " 条（后加载的会覆盖先加载的）：\n" + ex + "\n" + report;
                 }
                 final String out = text;
+                final int conflictCount = conflicts;
                 runOnUiThread(() -> {
                     profiles.clear();
                     profiles.putAll(fresh);
                     status.setText("检测完成：" + entries.size() + " 个 Mod"
-                            + (conflicts == 0 ? "，无资源冲突" : "，冲突 " + conflicts + " 条"));
+                            + (conflictCount == 0 ? "，无资源冲突" : "，冲突 " + conflictCount + " 条"));
                     new AlertDialog.Builder(this)
                             .setTitle("Mod 检测结果")
                             .setMessage(out.length() > 20000 ? out.substring(0, 20000) + "\n…" : out)
