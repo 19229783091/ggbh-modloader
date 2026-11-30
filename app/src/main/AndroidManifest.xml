@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
 
@@ -32,6 +34,12 @@
         <!-- Mod 体检：只读静态分析，独立进程外的普通页面 -->
         <activity
             android:name=".InspectActivity"
+            android:exported="false"
+            android:process=":modmanager"/>
+
+        <!-- 导入保活：前台通知，让大 Mod 的导入/资源转换能在后台跑完 -->
+        <service
+            android:name=".ImportGuardService"
             android:exported="false"
             android:process=":modmanager"/>
 
