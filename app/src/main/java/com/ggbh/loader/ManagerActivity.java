@@ -723,6 +723,7 @@ public final class ManagerActivity extends Activity {
                     report.append("■ ").append(e.title).append("\n").append(intro).append("\n\n");
                 }
                 StringBuilder ex = new StringBuilder();
+            if (conflicts > 0) ex.append("（只比对 .ab/.png 等真实资源文件，unity 导出的 .meta 包装文件与说明文件不算冲突）\n");
                 for (Map.Entry<String, List<String>> en : owners.entrySet()) {
                     if (en.getValue().size() < 2) continue;
                     conflicts++;
@@ -779,8 +780,19 @@ public final class ManagerActivity extends Activity {
             if (out.size() >= limit) return;
             String rel = prefix + "/" + k.getName();
             if (k.isDirectory()) collectPaths(k, rel, out, limit);
-            else out.add(rel);
+            else if (isRealResource(k.getName())) out.add(rel);
         }
+    }
+
+    /** 只有这些扩展名才算「资源冲突」：.meta 包装文件、说明 txt、Excel 数据都不算。 */
+    private static boolean isRealResource(String name) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.endsWith(".meta")) return false;
+        for (String ext : new String[]{ ".ab", ".bundle", ".unity3d", ".png", ".jpg", ".asset", ".prefab",
+                ".mat", ".shader", ".controller", ".anim", ".mp3", ".wav", ".ogg", ".mp4", ".ttf", ".otf" }) {
+            if (n.endsWith(ext)) return true;
+        }
+        return false;
     }
 
     private boolean hasMod(List<ModRepository.Entry> entries, String name) {
