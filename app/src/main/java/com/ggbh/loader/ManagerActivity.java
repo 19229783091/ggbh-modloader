@@ -79,7 +79,7 @@ public final class ManagerActivity extends Activity {
         root.setPadding(pad, dp(28), pad, pad);
 
         TextView title = new TextView(this);
-        title.setText("鬼谷八荒 · Mod 加载器（自建）");
+        title.setText("鬼谷八荒 · Mod 加载器（优化版）");
         title.setTextColor(0xFFEDEFF3);
         title.setTextSize(19f);
         title.setPadding(0, 0, 0, dp(6));
