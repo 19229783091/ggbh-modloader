@@ -83,6 +83,12 @@ jobs:
           HARMONY_RUNTIME_DIR: ${{ github.workspace }}/deps/rt/dotnet
         run: bash tools/04-build.sh
 
+      - name: 检查 APK 清单（targetSdk / label / 架构）
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          APK=app/build/outputs/apk/release/ggbh-modloader-signed.apk
+          "$SDK/build-tools/34.0.0/aapt2" dump badging "$APK" | head -12 || true
+
       - name: 上传 APK 到 Release
         env:
           GH_TOKEN: ${{ github.token }}
